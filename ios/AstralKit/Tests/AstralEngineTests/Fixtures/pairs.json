@@ -1,0 +1,320 @@
+[
+  {
+    "a": "sydney",
+    "b": "delhi_predawn",
+    "guna_milan": {
+      "total_score": 26.0,
+      "max_score": 36,
+      "percentage": 72.2,
+      "verdict": "Madhyam (Good / Acceptable Match)",
+      "recommendation": "At or above the traditional 18-point threshold. Guna Milan reads only the two Moons; the rest of the two charts tells more.",
+      "koots": [
+        {
+          "name": "Varna",
+          "max_points": 1,
+          "obtained": 0.0,
+          "boy": "Vaishya",
+          "girl": "Brahmin",
+          "desc": "Girl (Brahmin) is higher in Varna than Boy (Vaishya)."
+        },
+        {
+          "name": "Vashya",
+          "max_points": 2,
+          "obtained": 0.5,
+          "boy": "Jalachara (Watery/Goat)",
+          "girl": "Keeta (Insect)",
+          "desc": "Traditional Vashya category score: 0.5/2 points."
+        },
+        {
+          "name": "Tara (Dina)",
+          "max_points": 3,
+          "obtained": 1.5,
+          "desc": "Traditional Tara count score: 1.5/3 points."
+        },
+        {
+          "name": "Yoni",
+          "max_points": 4,
+          "obtained": 2.0,
+          "boy": "Simha (Lion)",
+          "girl": "Mriga (Deer)",
+          "desc": "The Yoni categories form a neutral or friendly pair under this traditional rule."
+        },
+        {
+          "name": "Graha Maitri",
+          "max_points": 5,
+          "obtained": 1.0,
+          "boy_lord": "Saturn",
+          "girl_lord": "Mars",
+          "desc": "Traditional relationship score between Moon sign lords (Saturn & Mars): 1.0/5 points."
+        },
+        {
+          "name": "Gana",
+          "max_points": 6,
+          "obtained": 6.0,
+          "boy": "Rakshasa",
+          "girl": "Rakshasa",
+          "desc": "Traditional Gana category score (Rakshasa & Rakshasa): 6.0/6 points."
+        },
+        {
+          "name": "Bhakoot",
+          "max_points": 7,
+          "obtained": 7.0,
+          "desc": "Bhakoot relationship (3/11): this sign relationship receives the full score under the traditional rule."
+        },
+        {
+          "name": "Nadi",
+          "max_points": 8,
+          "obtained": 8.0,
+          "boy": "Madhya (Pitta)",
+          "girl": "Adi (Vata)",
+          "desc": "The Nadi categories differ (Madhya (Pitta) & Adi (Vata)), receiving the full score under this traditional rule."
+        }
+      ],
+      "dynamics": [
+        {
+          "title": "Emotional Growth (Moon)",
+          "body": "The Moons are in different signs, suggesting different emotional rhythms. What one person voices quickly, the other may hold or consider differently; the sign contrast offers a starting point for noticing those differences."
+        },
+        {
+          "title": "Mental Complement (Mercury)",
+          "body": "Mercury is in different signs, suggesting different routes through a conversation. One person's preferred way of asking or explaining may take time for the other to recognise, leaving room for more than one perspective."
+        }
+      ],
+      "boy_summary": {
+        "moon_sign": "Capricorn",
+        "nakshatra": "Dhanishta",
+        "pada": 2
+      },
+      "girl_summary": {
+        "moon_sign": "Scorpio",
+        "nakshatra": "Jyeshtha",
+        "pada": 4
+      }
+    },
+    "insights": {
+      "findings": [
+        {
+          "area": "7th house",
+          "tone": "supportive",
+          "title": "Mia's house of partnership",
+          "detail": "7th house Aquarius, 22 SAV points. Its lord Saturn is in the 7th house, own sign; holds Saturn."
+        },
+        {
+          "area": "7th house",
+          "tone": "mixed",
+          "title": "Kabir's house of partnership",
+          "detail": "7th house Scorpio, 28 SAV points. Its lord Mars is in the 12th house, moolatrikona; holds Moon."
+        },
+        {
+          "area": "Venus",
+          "tone": "supportive",
+          "title": "Mia's Venus",
+          "detail": "Venus in Capricorn (house 6), great friend."
+        },
+        {
+          "area": "Venus",
+          "tone": "caution",
+          "title": "Kabir's Venus",
+          "detail": "Venus in Gemini (house 2), neutral, combust."
+        },
+        {
+          "area": "Navamsha",
+          "tone": "mixed",
+          "title": "Mia's marriage chart (D9)",
+          "detail": "D9 rises in Leo; its 7th lord Saturn is in the 10th house of the D9."
+        },
+        {
+          "area": "Navamsha",
+          "tone": "supportive",
+          "title": "Kabir's marriage chart (D9)",
+          "detail": "D9 rises in Aries; its 7th lord Venus is in its own sign."
+        },
+        {
+          "area": "Mangal Dosha",
+          "tone": "supportive",
+          "title": "The Mangal Dosha classifications match",
+          "detail": "Neither chart meets the active Mangal Dosha rule."
+        },
+        {
+          "area": "Sign harmony",
+          "tone": "mixed",
+          "title": "The two ascendants",
+          "detail": "Leo and Taurus are square (4/10), suggesting different priorities that may both ask for room."
+        },
+        {
+          "area": "Sign harmony",
+          "tone": "mixed",
+          "title": "The two moons",
+          "detail": "Capricorn and Scorpio are 3/11, a sign relationship read through cooperation and shared interests."
+        },
+        {
+          "area": "Timing",
+          "tone": "supportive",
+          "title": "The current chapters in both charts",
+          "detail": "Mia is in Jupiter Mahadasha, Kabir in Sun: the combined relationship of their lords is supportive in this timing comparison, suggesting some common ground."
+        }
+      ],
+      "counts": {
+        "supportive": 5,
+        "mixed": 4,
+        "caution": 1
+      }
+    }
+  },
+  {
+    "a": "kolkata_1905",
+    "b": "new_york_tropical",
+    "guna_milan": {
+      "total_score": 27.5,
+      "max_score": 36,
+      "percentage": 76.4,
+      "verdict": "Madhyam (Good / Acceptable Match)",
+      "recommendation": "At or above the traditional 18-point threshold. Guna Milan reads only the two Moons; the rest of the two charts tells more.",
+      "koots": [
+        {
+          "name": "Varna",
+          "max_points": 1,
+          "obtained": 1.0,
+          "boy": "Vaishya",
+          "girl": "Shudra",
+          "desc": "Boy (Vaishya) >= Girl (Shudra): Meets the traditional Varna scoring rule."
+        },
+        {
+          "name": "Vashya",
+          "max_points": 2,
+          "obtained": 0.5,
+          "boy": "Chatushpada (Quadruped)",
+          "girl": "Dvipada (Human)",
+          "desc": "Traditional Vashya category score: 0.5/2 points."
+        },
+        {
+          "name": "Tara (Dina)",
+          "max_points": 3,
+          "obtained": 3.0,
+          "desc": "Traditional Tara count score: 3.0/3 points."
+        },
+        {
+          "name": "Yoni",
+          "max_points": 4,
+          "obtained": 2.0,
+          "boy": "Sarpa (Serpent)",
+          "girl": "Vyaghra (Tiger)",
+          "desc": "The Yoni categories form a neutral or friendly pair under this traditional rule."
+        },
+        {
+          "name": "Graha Maitri",
+          "max_points": 5,
+          "obtained": 5.0,
+          "boy_lord": "Venus",
+          "girl_lord": "Venus",
+          "desc": "Traditional relationship score between Moon sign lords (Venus & Venus): 5.0/5 points."
+        },
+        {
+          "name": "Gana",
+          "max_points": 6,
+          "obtained": 1.0,
+          "boy": "Deva",
+          "girl": "Rakshasa",
+          "desc": "Traditional Gana category score (Deva & Rakshasa): 1.0/6 points."
+        },
+        {
+          "name": "Bhakoot",
+          "max_points": 7,
+          "obtained": 7.0,
+          "desc": "Bhakoot Dosha (6/8): the shared Moon sign lord, Venus, meets a traditional cancellation rule."
+        },
+        {
+          "name": "Nadi",
+          "max_points": 8,
+          "obtained": 8.0,
+          "boy": "Madhya (Pitta)",
+          "girl": "Madhya (Pitta)",
+          "desc": "The Moon signs share a planetary lord. This meets a traditional cancellation rule for Nadi Dosha."
+        }
+      ],
+      "dynamics": [
+        {
+          "title": "Emotional Growth (Moon)",
+          "body": "The Moons are in different signs, suggesting different emotional rhythms. What one person voices quickly, the other may hold or consider differently; the sign contrast offers a starting point for noticing those differences."
+        },
+        {
+          "title": "Mental Complement (Mercury)",
+          "body": "Mercury is in different signs, suggesting different routes through a conversation. One person's preferred way of asking or explaining may take time for the other to recognise, leaving room for more than one perspective."
+        }
+      ],
+      "boy_summary": {
+        "moon_sign": "Taurus",
+        "nakshatra": "Mrigashira",
+        "pada": 1
+      },
+      "girl_summary": {
+        "moon_sign": "Libra",
+        "nakshatra": "Chitra",
+        "pada": 3
+      }
+    },
+    "insights": {
+      "findings": [
+        {
+          "area": "7th house",
+          "tone": "caution",
+          "title": "Tara's house of partnership",
+          "detail": "7th house Virgo, 27 SAV points. Its lord Mercury is in the 1st house, debilitated."
+        },
+        {
+          "area": "7th house",
+          "tone": "mixed",
+          "title": "Sam's house of partnership",
+          "detail": "7th house Leo, 27 SAV points. Its lord Sun is in the 6th house, great friend; holds Mercury, Venus."
+        },
+        {
+          "area": "Venus",
+          "tone": "caution",
+          "title": "Tara's Venus",
+          "detail": "Venus in Aries (house 2), enemy."
+        },
+        {
+          "area": "Venus",
+          "tone": "mixed",
+          "title": "Sam's Venus",
+          "detail": "Venus in Leo (house 7), neutral."
+        },
+        {
+          "area": "Navamsha",
+          "tone": "mixed",
+          "title": "Tara's marriage chart (D9)",
+          "detail": "D9 rises in Virgo; its 7th lord Jupiter is in the 10th house of the D9."
+        },
+        {
+          "area": "Navamsha",
+          "tone": "mixed",
+          "title": "Sam's marriage chart (D9)",
+          "detail": "D9 rises in Libra; its 7th lord Mars is in the 1st house of the D9."
+        },
+        {
+          "area": "Mangal Dosha",
+          "tone": "supportive",
+          "title": "The Mangal Dosha classifications match",
+          "detail": "Neither chart meets the active Mangal Dosha rule."
+        },
+        {
+          "area": "Sign harmony",
+          "tone": "caution",
+          "title": "The two ascendants",
+          "detail": "Pisces and Aquarius are 2/12, a less supportive sign relationship in this comparison, with different ideas of what feels secure."
+        },
+        {
+          "area": "Sign harmony",
+          "tone": "caution",
+          "title": "The two moons",
+          "detail": "Taurus and Libra are 6/8, a challenging sign relationship in this comparison, suggesting approaches that may take time to understand."
+        }
+      ],
+      "counts": {
+        "supportive": 1,
+        "mixed": 4,
+        "caution": 4
+      }
+    }
+  }
+]

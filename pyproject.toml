@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astral-journey"
+version = "3.0.0"
+description = "Vedic astrology engine on AstralEngine and Nirayana, with a web app and an MCP server for AI assistants."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["reportlab>=4.0"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.2,<3"]
+
+[project.scripts]
+astral-mcp = "astral_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["backend*", "astral_mcp*"]

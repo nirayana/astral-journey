@@ -1,0 +1,43 @@
+<evaluation>
+  <!-- Answers come from the engine (Lahiri, mean nodes) and do not depend on today's date. -->
+  <qa_pair>
+    <question>Someone was born on 8 July 1994 at 05:20 in Jaipur. In which house of their birth chart is their weakest planet, by the strength index? Answer with the house number.</question>
+    <answer>1</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>For the person born on 8 July 1994 at 05:20 in Jaipur, which planet's Vimshottari Mahadasha begins in 2041?</question>
+    <answer>Mercury</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>For the person born on 8 July 1994 at 05:20 in Jaipur, what sign rises in the Navamsha (D9)?</question>
+    <answer>Pisces</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Kabir was born on 21 January 1990 at 22:15 in Kolkata. What is the traditional name syllable (Namakshar) for his birth-star pada?</question>
+    <answer>Ni</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Kabir was born on 21 January 1990 at 22:15 in Kolkata. Which planet is his Jaimini Darakaraka (the spouse significator)?</question>
+    <answer>Mars</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What is the Ashtakoot Guna Milan total, out of 36, between a person born on 8 July 1994 at 05:20 in Jaipur and a person born on 21 January 1990 at 22:15 in Kolkata?</question>
+    <answer>16</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>For Kabir, born on 21 January 1990 at 22:15 in Kolkata, which house from his natal Moon is transiting Saturn in on 15 March 2028? Answer with the house number.</question>
+    <answer>6</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Someone was born in London on 2 April 1979 at 14:05 British Summer Time (UTC+1). On what date (YYYY-MM-DD) is their second Saturn return?</question>
+    <answer>2037-09-20</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>For the person born in London on 2 April 1979 at 14:05 (UTC+1), how many minutes later than the recorded time would the birth Ascendant change sign? Round to the nearest minute.</question>
+    <answer>47</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>The person born in London on 2 April 1979 at 14:05 (UTC+1) has a Western (tropical) Sun sign of Aries. What is their Vedic (sidereal) Sun sign?</question>
+    <answer>Pisces</answer>
+  </qa_pair>
+</evaluation>

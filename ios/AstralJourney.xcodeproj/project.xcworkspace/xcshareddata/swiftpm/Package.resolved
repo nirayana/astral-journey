@@ -1,0 +1,15 @@
+{
+  "originHash" : "71cf2e424a9d5d9723b82a07aa50446418238bc6367ec44a9b575aef7bb1d6a9",
+  "pins" : [
+    {
+      "identity" : "nirayana",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nirayana/nirayana.git",
+      "state" : {
+        "revision" : "e8165f526169053606e39f00686f28b6a6417b6c",
+        "version" : "1.1.1"
+      }
+    }
+  ],
+  "version" : 3
+}
