@@ -1,7 +1,7 @@
 # Astral Journey
 
 A Vedic astrology app for the web, iPhone and iPad with an MCP server.
-AstralEngine uses [Nirayana](https://github.com/nirayana/nirayana) and NASA JPL DE440s.
+AstralEngine uses [Nirayana](https://github.com/nirayana/nirayana-public) and NASA JPL DE440s.
 
 ## Web
 

@@ -18,7 +18,7 @@ mkdir -p "$source/web" "$source/ios/AstralKit"
 cp web/Package.swift web/Package.resolved "$source/web/"
 ln -s "$root/web/Sources" "$source/web/Sources"
 ln -s "$root/ios/AstralKit/Sources" "$source/ios/AstralKit/Sources"
-sed 's/dependencies: \[.product(name: "Nirayana", package: "nirayana")\],/dependencies: [.product(name: "Nirayana", package: "nirayana")], exclude: ["CalendarCache.swift"],/' \
+sed 's/dependencies: \[.product(name: "Nirayana", package: "nirayana-public")\],/dependencies: [.product(name: "Nirayana", package: "nirayana-public")], exclude: ["CalendarCache.swift"],/' \
     ios/AstralKit/Package.swift > "$source/ios/AstralKit/Package.swift"
 mkdir -p "$source/ios/AstralKit/Tests/AstralEngineTests/Fixtures"
 "$bin/swift-build" --package-path "$source/web" --scratch-path "$work/linux" -c release \

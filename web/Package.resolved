@@ -1,13 +1,13 @@
 {
-  "originHash" : "2d2ca931d3854dbad8ca74eae2f0e54fdfb76ef7f170ae6ea4526b842ad248a7",
+  "originHash" : "e26b3a012adb3e1e584f3276ec4e5548aab6e867da66a0e326b3a7c4c4adb213",
   "pins" : [
     {
-      "identity" : "nirayana",
+      "identity" : "nirayana-public",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/nirayana/nirayana.git",
+      "location" : "https://github.com/nirayana/nirayana-public.git",
       "state" : {
-        "revision" : "e8165f526169053606e39f00686f28b6a6417b6c",
-        "version" : "1.1.1"
+        "revision" : "0da8cd08b1fe8033b7aa2b3c83f12ae5d56c6c86",
+        "version" : "1.1.2"
       }
     }
   ],

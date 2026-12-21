@@ -10,12 +10,12 @@ let package = Package(
     dependencies: [
         // Planetary positions from NASA JPL's DE440, MIT licensed. The kernel it reads,
         // de440s.bsp (1849-2150), ships in Sources/AstralEngine/Resources.
-        .package(url: "https://github.com/nirayana/nirayana.git", from: "1.1.1"),
+        .package(url: "https://github.com/nirayana/nirayana-public.git", exact: "1.1.2"),
     ],
     targets: [
         .target(
             name: "AstralEngine",
-            dependencies: [.product(name: "Nirayana", package: "nirayana")],
+            dependencies: [.product(name: "Nirayana", package: "nirayana-public")],
             resources: [.process("Resources")]
         ),
         .testTarget(
