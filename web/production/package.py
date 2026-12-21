@@ -34,5 +34,5 @@ for name in ("cities.json", "de440s.bsp", "Info.plist"):
     bundle = Path("AstralKit_AstralEngine.bundle") / name
     stage(products / bundle, Path("runtime") / bundle)
 for label, path in [("Nirayana", "LICENSE"), ("ERFA", "Sources/CERFA/LICENSE")]:
-    stage(root / "build/web/checkouts/nirayana-public" / path, "public/" + label + "-LICENSE.txt")
+    stage(root / "build/web/checkouts/nirayana" / path, "public/" + label + "-LICENSE.txt")
 print(out)
