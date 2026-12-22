@@ -11102,52 +11102,52 @@
    "day_lord": "Moon",
    "now": 1789972200000,
    "sunrise": {
-    "start": 1789933596684,
-    "end": 1789933596684,
+    "start": 1789933596683,
+    "end": 1789933596683,
     "start_label": "06:47",
     "end_label": "06:47"
    },
    "sunset": {
-    "start": 1789977041918,
-    "end": 1789977041918,
+    "start": 1789977041916,
+    "end": 1789977041916,
     "start_label": "18:51",
     "end_label": "18:51"
    },
    "next_sunrise": {
-    "start": 1790019912848,
-    "end": 1790019912848,
+    "start": 1790019912846,
+    "end": 1790019912846,
     "start_label": "06:45",
     "end_label": "06:45"
    },
    "rahu_kaal": {
-    "start": 1789939027339,
-    "end": 1789944457993,
+    "start": 1789939027337,
+    "end": 1789944457992,
     "start_label": "08:17",
     "end_label": "09:48"
    },
    "yamaganda": {
-    "start": 1789949888647,
-    "end": 1789955319301,
+    "start": 1789949888646,
+    "end": 1789955319300,
     "start_label": "11:18",
     "end_label": "12:49"
    },
    "gulika": {
-    "start": 1789960749956,
-    "end": 1789966180610,
+    "start": 1789960749954,
+    "end": 1789966180608,
     "start_label": "14:19",
     "end_label": "15:50"
    },
    "abhijit": {
-    "start": 1789953871127,
-    "end": 1789956767476,
+    "start": 1789953871125,
+    "end": 1789956767474,
     "start_label": "12:25",
     "end_label": "13:13",
     "observed": true
    },
    "horas": [
     {
-     "start": 1789933596684,
-     "end": 1789937217121,
+     "start": 1789933596683,
+     "end": 1789937217119,
      "start_label": "06:47",
      "end_label": "07:47",
      "ruler": "Moon",
@@ -11155,8 +11155,8 @@
      "quality": "public, travel, nurturing"
     },
     {
-     "start": 1789937217121,
-     "end": 1789940837557,
+     "start": 1789937217119,
+     "end": 1789940837555,
      "start_label": "07:47",
      "end_label": "08:47",
      "ruler": "Saturn",
@@ -11164,8 +11164,8 @@
      "quality": "labour, discipline, closure"
     },
     {
-     "start": 1789940837557,
-     "end": 1789944457993,
+     "start": 1789940837555,
+     "end": 1789944457992,
      "start_label": "08:47",
      "end_label": "09:48",
      "ruler": "Jupiter",
@@ -11173,8 +11173,8 @@
      "quality": "wisdom, teaching, finance"
     },
     {
-     "start": 1789944457993,
-     "end": 1789948078429,
+     "start": 1789944457992,
+     "end": 1789948078428,
      "start_label": "09:48",
      "end_label": "10:48",
      "ruler": "Mars",
@@ -11182,8 +11182,8 @@
      "quality": "courage, sport, property"
     },
     {
-     "start": 1789948078429,
-     "end": 1789951698865,
+     "start": 1789948078428,
+     "end": 1789951698864,
      "start_label": "10:48",
      "end_label": "11:48",
      "ruler": "Sun",
@@ -11191,8 +11191,8 @@
      "quality": "authority, government, vitality"
     },
     {
-     "start": 1789951698865,
-     "end": 1789955319301,
+     "start": 1789951698864,
+     "end": 1789955319300,
      "start_label": "11:48",
      "end_label": "12:49",
      "ruler": "Venus",
@@ -11200,8 +11200,8 @@
      "quality": "love, art, luxury"
     },
     {
-     "start": 1789955319301,
-     "end": 1789958939738,
+     "start": 1789955319300,
+     "end": 1789958939736,
      "start_label": "12:49",
      "end_label": "13:49",
      "ruler": "Mercury",
@@ -11209,8 +11209,8 @@
      "quality": "study, trade, writing"
     },
     {
-     "start": 1789958939738,
-     "end": 1789962560174,
+     "start": 1789958939736,
+     "end": 1789962560172,
      "start_label": "13:49",
      "end_label": "14:49",
      "ruler": "Moon",
@@ -11218,8 +11218,8 @@
      "quality": "public, travel, nurturing"
     },
     {
-     "start": 1789962560174,
-     "end": 1789966180610,
+     "start": 1789962560172,
+     "end": 1789966180608,
      "start_label": "14:49",
      "end_label": "15:50",
      "ruler": "Saturn",
@@ -11227,8 +11227,8 @@
      "quality": "labour, discipline, closure"
     },
     {
-     "start": 1789966180610,
-     "end": 1789969801046,
+     "start": 1789966180608,
+     "end": 1789969801044,
      "start_label": "15:50",
      "end_label": "16:50",
      "ruler": "Jupiter",
@@ -11236,8 +11236,8 @@
      "quality": "wisdom, teaching, finance"
     },
     {
-     "start": 1789969801046,
-     "end": 1789973421482,
+     "start": 1789969801044,
+     "end": 1789973421480,
      "start_label": "16:50",
      "end_label": "17:50",
      "ruler": "Mars",
@@ -11245,8 +11245,8 @@
      "quality": "courage, sport, property"
     },
     {
-     "start": 1789973421482,
-     "end": 1789977041918,
+     "start": 1789973421480,
+     "end": 1789977041916,
      "start_label": "17:50",
      "end_label": "18:51",
      "ruler": "Sun",
@@ -11254,8 +11254,8 @@
      "quality": "authority, government, vitality"
     },
     {
-     "start": 1789977041918,
-     "end": 1789980614496,
+     "start": 1789977041916,
+     "end": 1789980614494,
      "start_label": "18:51",
      "end_label": "19:50",
      "ruler": "Venus",
@@ -11263,8 +11263,8 @@
      "quality": "love, art, luxury"
     },
     {
-     "start": 1789980614496,
-     "end": 1789984187073,
+     "start": 1789980614494,
+     "end": 1789984187071,
      "start_label": "19:50",
      "end_label": "20:50",
      "ruler": "Mercury",
@@ -11272,8 +11272,8 @@
      "quality": "study, trade, writing"
     },
     {
-     "start": 1789984187073,
-     "end": 1789987759651,
+     "start": 1789984187071,
+     "end": 1789987759649,
      "start_label": "20:50",
      "end_label": "21:49",
      "ruler": "Moon",
@@ -11281,8 +11281,8 @@
      "quality": "public, travel, nurturing"
     },
     {
-     "start": 1789987759651,
-     "end": 1789991332228,
+     "start": 1789987759649,
+     "end": 1789991332226,
      "start_label": "21:49",
      "end_label": "22:49",
      "ruler": "Saturn",
@@ -11290,8 +11290,8 @@
      "quality": "labour, discipline, closure"
     },
     {
-     "start": 1789991332228,
-     "end": 1789994904806,
+     "start": 1789991332226,
+     "end": 1789994904804,
      "start_label": "22:49",
      "end_label": "23:48",
      "ruler": "Jupiter",
@@ -11299,8 +11299,8 @@
      "quality": "wisdom, teaching, finance"
     },
     {
-     "start": 1789994904806,
-     "end": 1789998477383,
+     "start": 1789994904804,
+     "end": 1789998477381,
      "start_label": "23:48",
      "end_label": "00:48",
      "ruler": "Mars",
@@ -11308,8 +11308,8 @@
      "quality": "courage, sport, property"
     },
     {
-     "start": 1789998477383,
-     "end": 1790002049960,
+     "start": 1789998477381,
+     "end": 1790002049959,
      "start_label": "00:48",
      "end_label": "01:47",
      "ruler": "Sun",
@@ -11317,8 +11317,8 @@
      "quality": "authority, government, vitality"
     },
     {
-     "start": 1790002049960,
-     "end": 1790005622538,
+     "start": 1790002049959,
+     "end": 1790005622536,
      "start_label": "01:47",
      "end_label": "02:47",
      "ruler": "Venus",
@@ -11326,8 +11326,8 @@
      "quality": "love, art, luxury"
     },
     {
-     "start": 1790005622538,
-     "end": 1790009195115,
+     "start": 1790005622536,
+     "end": 1790009195114,
      "start_label": "02:47",
      "end_label": "03:47",
      "ruler": "Mercury",
@@ -11335,8 +11335,8 @@
      "quality": "study, trade, writing"
     },
     {
-     "start": 1790009195115,
-     "end": 1790012767693,
+     "start": 1790009195114,
+     "end": 1790012767691,
      "start_label": "03:47",
      "end_label": "04:46",
      "ruler": "Moon",
@@ -11344,8 +11344,8 @@
      "quality": "public, travel, nurturing"
     },
     {
-     "start": 1790012767693,
-     "end": 1790016340270,
+     "start": 1790012767691,
+     "end": 1790016340269,
      "start_label": "04:46",
      "end_label": "05:46",
      "ruler": "Saturn",
@@ -11353,8 +11353,8 @@
      "quality": "labour, discipline, closure"
     },
     {
-     "start": 1790016340270,
-     "end": 1790019912848,
+     "start": 1790016340269,
+     "end": 1790019912846,
      "start_label": "05:46",
      "end_label": "06:45",
      "ruler": "Jupiter",
@@ -11897,7 +11897,7 @@
    "Moon": {
     "sign": "Capricorn",
     "sign_index": 9,
-    "dms": "00° 22' 26\"",
+    "dms": "00° 22' 25\"",
     "retrograde": false,
     "house_from_asc": 6,
     "house_from_moon": 1
@@ -11969,7 +11969,7 @@
   "alerts": [
    {
     "date": "2026-10-03",
-    "at": 1791011597717,
+    "at": 1791011598376,
     "kind": "station",
     "planet": "Venus",
     "title": "Venus stations retrograde",
@@ -11982,7 +11982,7 @@
    },
    {
     "date": "2026-10-24",
-    "at": 1792825959238,
+    "at": 1792825959979,
     "kind": "station",
     "planet": "Mercury",
     "title": "Mercury stations retrograde",
@@ -12009,7 +12009,7 @@
    },
    {
     "date": "2026-11-14",
-    "at": 1794585262363,
+    "at": 1794585263104,
     "kind": "station",
     "planet": "Mercury",
     "title": "Mercury stations direct",
@@ -12022,7 +12022,7 @@
    },
    {
     "date": "2026-11-14",
-    "at": 1794616185306,
+    "at": 1794616186130,
     "kind": "station",
     "planet": "Venus",
     "title": "Venus stations direct",
@@ -12049,7 +12049,7 @@
    },
    {
     "date": "2026-12-11",
-    "at": 1796949003104,
+    "at": 1796949004010,
     "kind": "station",
     "planet": "Saturn",
     "title": "Saturn stations direct",
@@ -12062,7 +12062,7 @@
    },
    {
     "date": "2026-12-13",
-    "at": 1797121855508,
+    "at": 1797121856415,
     "kind": "station",
     "planet": "Jupiter",
     "title": "Jupiter stations retrograde",
@@ -12075,7 +12075,7 @@
    },
    {
     "date": "2026-12-19",
-    "at": 1797665865783,
+    "at": 1797665866725,
     "kind": "transit",
     "planet": "Mars",
     "title": "Mars crosses your natal Ascendant",
@@ -12093,7 +12093,7 @@
    },
    {
     "date": "2026-12-21",
-    "at": 1797832772376,
+    "at": 1797832773281,
     "kind": "transit",
     "planet": "Rahu",
     "title": "Rahu crosses your natal Moon",
@@ -12109,7 +12109,7 @@
    },
    {
     "date": "2027-01-10",
-    "at": 1799585667224,
+    "at": 1799585668213,
     "kind": "station",
     "planet": "Mars",
     "title": "Mars stations retrograde",
@@ -12136,7 +12136,7 @@
    },
    {
     "date": "2027-02-07",
-    "at": 1801929577468,
+    "at": 1801929578577,
     "kind": "eclipse",
     "planet": "Sun",
     "title": "Annular solar eclipse in Capricorn on your Moon",
@@ -12150,7 +12150,7 @@
    },
    {
     "date": "2027-02-10",
-    "at": 1802194560846,
+    "at": 1802194562000,
     "kind": "station",
     "planet": "Mercury",
     "title": "Mercury stations retrograde",
@@ -12163,7 +12163,7 @@
    },
    {
     "date": "2027-02-21",
-    "at": 1803165171196,
+    "at": 1803165172356,
     "kind": "eclipse",
     "planet": "Moon",
     "title": "Penumbral lunar eclipse in Leo",
@@ -12177,7 +12177,7 @@
    },
    {
     "date": "2027-03-03",
-    "at": 1804077158093,
+    "at": 1804077159247,
     "kind": "station",
     "planet": "Mercury",
     "title": "Mercury stations direct on your Moon",
@@ -12190,7 +12190,7 @@
    },
    {
     "date": "2027-04-02",
-    "at": 1806588700598,
+    "at": 1806588701917,
     "kind": "station",
     "planet": "Mars",
     "title": "Mars stations direct",
@@ -12203,7 +12203,7 @@
    },
    {
     "date": "2027-04-13",
-    "at": 1807584177118,
+    "at": 1807584178436,
     "kind": "station",
     "planet": "Jupiter",
     "title": "Jupiter stations direct",
@@ -12230,7 +12230,7 @@
    },
    {
     "date": "2027-06-11",
-    "at": 1812651284784,
+    "at": 1812651286349,
     "kind": "station",
     "planet": "Mercury",
     "title": "Mercury stations retrograde",
@@ -12257,7 +12257,7 @@
    },
    {
     "date": "2027-07-05",
-    "at": 1814730050858,
+    "at": 1814730052505,
     "kind": "station",
     "planet": "Mercury",
     "title": "Mercury stations direct",
@@ -12270,7 +12270,7 @@
    },
    {
     "date": "2027-07-19",
-    "at": 1815926577684,
+    "at": 1815926579355,
     "kind": "eclipse",
     "planet": "Moon",
     "title": "Penumbral lunar eclipse in Capricorn",
@@ -12284,7 +12284,7 @@
    },
    {
     "date": "2027-08-02",
-    "at": 1817201199261,
+    "at": 1817201200982,
     "kind": "eclipse",
     "planet": "Sun",
     "title": "Total solar eclipse in Cancer",
@@ -12298,7 +12298,7 @@
    },
    {
     "date": "2027-08-10",
-    "at": 1817832262033,
+    "at": 1817832263763,
     "kind": "station",
     "planet": "Saturn",
     "title": "Saturn stations retrograde",
@@ -12311,7 +12311,7 @@
    },
    {
     "date": "2027-08-17",
-    "at": 1818486829657,
+    "at": 1818486831430,
     "kind": "eclipse",
     "planet": "Moon",
     "title": "Penumbral lunar eclipse in Capricorn on your Moon",
@@ -12325,7 +12325,7 @@
    },
    {
     "date": "2027-08-31",
-    "at": 1819663241197,
+    "at": 1819663243016,
     "kind": "transit",
     "planet": "Jupiter",
     "title": "Jupiter crosses your natal Ascendant",
