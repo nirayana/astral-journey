@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nirayana/nirayana.git",
       "state" : {
-        "revision" : "6a8aebb2f140f6d0893de5d4f3bca72ecf86a150",
+        "revision" : "d4ef08f6aa63436dc721184d7c5f26c880b4d479",
         "version" : "1.1.2"
       }
     }
