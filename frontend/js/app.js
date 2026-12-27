@@ -308,7 +308,7 @@ async function fetchDaily() {
       moon_sign_index: moon.sign_index,
       ayanamsa: b.ayanamsa,
       days: 365
-    }, currentProfileId, b);
+    }, currentProfileId, b, dailyIsCurrent);
     if (!res.ok) throw new Error("Daily request returned status " + res.status);
     const data = await res.json();
     if (requestId !== dailyRequestId) return;

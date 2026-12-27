@@ -53,15 +53,16 @@ const Store = (() => {
   /**
    * POST for a saved person's chart, answered from this browser when the same
    * question was already asked today. One result is kept per person and path;
-   * editing or deleting the person removes them.
+   * editing or deleting the person removes them. `current` can reject a result
+   * that ran out before the day did.
    */
-  async function post(path, payload, id, place) {
+  async function post(path, payload, id, place, current = () => true) {
     const body = JSON.stringify(payload);
     const key = RESULTS + id + "." + path, asked = civilDateAt(place) + body;
     if (id) {
       try {
         const entry = JSON.parse(localStorage.getItem(key));
-        if (entry?.schema === 1 && entry.asked === asked && entry.data) return { ok: true, status: 200, json: async () => entry.data };
+        if (entry?.schema === 1 && entry.asked === asked && entry.data && current(entry.data)) return { ok: true, status: 200, json: async () => entry.data };
       } catch { /* An unreadable result can be rebuilt. */ }
     }
     const profile = id && JSON.stringify(profileToPayload(state().profiles.find(p => p.id === id) || {}));

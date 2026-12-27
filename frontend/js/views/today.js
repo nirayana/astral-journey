@@ -41,16 +41,19 @@ function renderTodayView(daily, kundli) {
 
   clearInterval(todayTimer);
   todayTimer = setInterval(() => {
-    const now = Date.now();
-    const change = daily.today.nakshatra_change;
-    const moonChanged = change && daily.today.now < change.at && now >= change.at;
-    if ((now >= daily.today.next_sunrise.start || moonChanged) && typeof fetchDaily === "function") {
+    if (!dailyIsCurrent(daily)) {
       clearInterval(todayTimer);
       fetchDaily();
       return;
     }
     refreshTodayLive(daily, kundli);
   }, 30000);
+}
+
+/** The day runs to the next sunrise, and its reading changes when the Moon changes nakshatra. */
+function dailyIsCurrent(daily, now = Date.now()) {
+  const { now: made, next_sunrise, nakshatra_change: change } = daily.today;
+  return now < next_sunrise.start && !(change && made < change.at && now >= change.at);
 }
 
 function refreshTodayLive(daily, kundli) {
