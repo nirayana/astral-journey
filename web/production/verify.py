@@ -75,7 +75,7 @@ def test(item):
 if __name__ == "__main__":
     for path in ["/", "/chart"]:
         html = get(path)
-        assert b"AstralEngine powered by Nirayana" in html and b"1988" not in html
+        assert b"Powered by Nirayana" in html and b"1988" not in html
     assert get("/api/health")["ephemeris"] == "Nirayana"
     assert get("/api/cities?q=Pune")[0]["time_zone"] == "Asia/Kolkata"
     assert get("/api/offset", dict(year=2020, month=7, day=2, hour=12, minute=30,
