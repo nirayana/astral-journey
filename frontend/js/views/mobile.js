@@ -53,7 +53,7 @@ function planetGlyphHtml(planet, size = 28) {
   const bg = PLANET_COLORS[planet] || (planet === "Ascendant" ? "var(--matcha)" : "#687D61");
   const glyph = planet === "Ascendant" ? "As" : (PLANET_GLYPHS[planet] || planet.slice(0, 2));
   const fs = planet === "Ascendant" ? Math.round(size * 0.42) : Math.round(size * 0.52);
-  return `<span class="planet-glyph-circle" style="width:${size}px;height:${size}px;background:${bg};font-size:${fs}px;" aria-hidden="true">${glyph}</span>`;
+  return `<span class="planet-glyph-circle" style="width:${size}px;height:${size}px;background:${bg};font-size:${fs}px;${planet === "Ascendant" ? "color:var(--on-accent);" : ""}" aria-hidden="true">${glyph}</span>`;
 }
 
 function strengthFromMinimum(ratio) {

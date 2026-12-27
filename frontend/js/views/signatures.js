@@ -110,14 +110,14 @@ function renderShiftWheel(data, ayanamsa) {
   let svg = `<svg class="shift-visual" viewBox="0 0 ${S} ${S}" role="img" aria-label="Tropical and sidereal zodiac rings with the Sun's direction">`;
   for (let i = 0; i < 12; i++) {
     const tA = ang(i * 30), tB = ang(i * 30 + 30);
-    svg += `<path d="${arcPath(C, C, 88, 114, tB, tA)}" fill="${i === sunTropSign ? "#E9D8A6" : "#F4F1EA"}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+    svg += `<path d="${arcPath(C, C, 88, 114, tB, tA)}" fill="${i === sunTropSign ? "light-dark(#E9D8A6, #6B5828)" : "light-dark(#F4F1EA, #243028)"}" stroke="var(--bg-card)" stroke-width="1.5"/>`;
     const [tx, ty] = polar(C, C, 101, ang(i * 30 + 15));
-    svg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="glyph" font-size="11" fill="#686E63">${SIGN_GLYPHS[i]}</text>`;
+    svg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="glyph" font-size="11" fill="var(--text-muted)">${SIGN_GLYPHS[i]}</text>`;
 
     const sA = ang(i * 30 + ayanamsa), sB = ang(i * 30 + 30 + ayanamsa);
-    svg += `<path d="${arcPath(C, C, 58, 84, sB, sA)}" fill="${i === sunSidSign ? "#87A17D" : "#E7E3D9"}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+    svg += `<path d="${arcPath(C, C, 58, 84, sB, sA)}" fill="${i === sunSidSign ? "light-dark(#87A17D, #566C50)" : "light-dark(#E7E3D9, #2E3C31)"}" stroke="var(--bg-card)" stroke-width="1.5"/>`;
     const [sx, sy] = polar(C, C, 71, ang(i * 30 + 15 + ayanamsa));
-    svg += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="glyph" font-size="11" fill="${i === sunSidSign ? "#FFFFFF" : "#686E63"}">${SIGN_GLYPHS[i]}</text>`;
+    svg += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="glyph" font-size="11" fill="${i === sunSidSign ? "#FFFFFF" : "var(--text-muted)"}">${SIGN_GLYPHS[i]}</text>`;
   }
   const [x0, y0] = polar(C, C, 58, ang(sunTrop));
   const [x1, y1] = polar(C, C, 118, ang(sunTrop));

@@ -108,7 +108,7 @@ function renderInnerCouncil(data) {
       <!-- Sun -->
       <div class="card council-card" onclick="playCelestialTone('Sun')">
         <div class="card-body">
-          <div class="council-badge" style="background: rgba(179,142,93,0.15); color: #8F6932;">The Core</div>
+          <div class="council-badge" style="background: rgba(179,142,93,0.15); color: light-dark(#8F6932, #E2C27A);">The Core</div>
           <h3 class="council-title">${sun.sign || '-'}</h3>
           <div class="council-subtitle">Sun · ${sun.dms || ''}</div>
           <p class="council-body">Your vital soul fire, creative will, and the steady light that fuels your conscious purpose.</p>
@@ -119,7 +119,7 @@ function renderInnerCouncil(data) {
       <!-- Moon -->
       <div class="card council-card" onclick="playCelestialTone('Moon')">
         <div class="card-body">
-          <div class="council-badge" style="background: rgba(104,125,97,0.15); color: #3F523B;">The Sanctuary</div>
+          <div class="council-badge" style="background: rgba(104,125,97,0.15); color: light-dark(#3F523B, #A9BCA1);">The Sanctuary</div>
           <h3 class="council-title">${moon.sign || '-'}</h3>
           <div class="council-subtitle">Moon · ${moon.dms || ''}</div>
           <p class="council-body">Your inner haven, emotional memory, and the instinctive rituals your nervous system needs to feel safe.</p>
@@ -130,7 +130,7 @@ function renderInnerCouncil(data) {
       <!-- Atmakaraka -->
       <div class="card council-card" onclick="playCelestialTone('${ak.planet || 'Moon'}')" style="border: 1px solid var(--matcha);">
         <div class="card-body">
-          <div class="council-badge" style="background: var(--matcha-dark); color: #FFF;">Soul King (Atmakaraka)</div>
+          <div class="council-badge" style="background: var(--matcha-dark); color: var(--on-accent);">Soul King (Atmakaraka)</div>
           <h3 class="council-title">${ak.planet || '-'}</h3>
           <div class="council-subtitle">${ak.sign || '-'} · ${ak.dms || ''}</div>
           <p class="council-body">${ak.meaning || "Your soul's primary karmic compass and evolutionary focus in this lifetime."}</p>
@@ -148,10 +148,10 @@ function renderInnerCouncil(data) {
  * totals the modality balance.
  */
 const ELEMENT_ROWS = [
-  { name: "Fire", tint: "#F7E8E1", note: "initiative, vision, heat" },
-  { name: "Earth", tint: "#F1EBDC", note: "form, patience, craft" },
-  { name: "Air", tint: "#E9EEF2", note: "ideas, exchange, connection" },
-  { name: "Water", tint: "#E2EDE8", note: "feeling, memory, intuition" }
+  { name: "Fire", tint: "light-dark(#F7E8E1, #4A3028)", note: "initiative, vision, heat" },
+  { name: "Earth", tint: "light-dark(#F1EBDC, #453B22)", note: "form, patience, craft" },
+  { name: "Air", tint: "light-dark(#E9EEF2, #2B3C49)", note: "ideas, exchange, connection" },
+  { name: "Water", tint: "light-dark(#E2EDE8, #24433A)", note: "feeling, memory, intuition" }
 ];
 const MODALITY_COLS = [
   { name: "Cardinal", key: "Cardinal", note: "You start things: energy goes into beginnings and leading." },
@@ -508,7 +508,7 @@ function renderLifepathWaveform(dashas, birthInput) {
 
         <!-- Continuous Horizontal Lifepath Tape -->
         <div class="waveform-container" style="position: relative; margin: 2rem 0 3rem 0;">
-          <div class="waveform-tape" style="display: flex; height: 36px; border-radius: 8px; overflow: hidden; background: #E0DDD4; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
+          <div class="waveform-tape" style="display: flex; height: 36px; border-radius: 8px; overflow: hidden; background: light-dark(#E0DDD4, #2A352D); box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
   `;
 
   // Shared planet identity colours (cosmos.js), so every view agrees

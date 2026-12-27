@@ -151,7 +151,7 @@ function renderDashaAccordion(dashas) {
       </div>
       ${cur.summary ? `
         <div class="dasha-running">
-          <span class="badge" style="background:var(--matcha-dark); color:#FFFFFF;">Now · ${cur.summary}</span>
+          <span class="badge" style="background:var(--matcha-dark); color:var(--on-accent);">Now · ${cur.summary}</span>
           <small>Mahadasha ends ${cur.md_end}</small>
         </div>` : ""}
     </div>
@@ -566,9 +566,9 @@ function renderSynastryWheel(a, b) {
   };
   svg += ring(a, 80, "A");
   svg += ring(b, 128, "B");
-  svg += `<circle cx="${C}" cy="${C}" r="38" fill="#FFFFFF" stroke="#E4E0D6"/>`;
-  svg += `<text x="${C}" y="${C - 4}" text-anchor="middle" font-size="10" fill="#686E63" letter-spacing="1">INNER · A</text>`;
-  svg += `<text x="${C}" y="${C + 10}" text-anchor="middle" font-size="10" fill="#686E63" letter-spacing="1">OUTER · B</text>`;
+  svg += `<circle cx="${C}" cy="${C}" r="38" fill="var(--bg-card)" stroke="var(--border-light)"/>`;
+  svg += `<text x="${C}" y="${C - 4}" text-anchor="middle" font-size="10" fill="var(--text-muted)" letter-spacing="1">INNER · A</text>`;
+  svg += `<text x="${C}" y="${C + 10}" text-anchor="middle" font-size="10" fill="var(--text-muted)" letter-spacing="1">OUTER · B</text>`;
   svg += `</svg>`;
   return svg;
 }
