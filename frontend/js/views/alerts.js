@@ -19,10 +19,7 @@ let alertsRequestId = 0;
 async function fetchAlerts(payload) {
   const id = ++alertsRequestId;
   try {
-    const res = await fetch("/api/alerts", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.assign({}, payload, { days: 365 }))
-    });
+    const res = await Store.post("/api/alerts", Object.assign({}, payload, { days: 365 }), currentProfileId, payload);
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     if (id !== alertsRequestId) return;

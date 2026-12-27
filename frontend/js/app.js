@@ -90,8 +90,8 @@ async function calculateKundli(payload, profileId = null, newProfile = null) {
     const cached = Store.readChart(profileId, payload, REQUIRED_ENGINE_VERSION);
     let data = cached?.data;
     let notice = "";
-    // The snapshot contains time-sensitive dasha and transit flags.
-    if (!cached || Date.now() - cached.savedAt >= 60000) {
+    // The snapshot marks the current periods, so it is good for one calendar day.
+    if (!cached || civilDateAt(payload, cached.savedAt) !== civilDateAt(payload)) {
       const res = await fetch("/api/calculate", {
         method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
       }).catch(() => null);
@@ -299,20 +299,16 @@ async function fetchDaily() {
   const b = currentKundli.birth_input;
   const moon = currentKundli.planets.Moon;
   try {
-    const res = await fetch("/api/daily", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        lat: b.lat,
-        lon: b.lon,
-        tz_offset: b.tz_offset,
-        time_zone: b.time_zone,
-        moon_nakshatra_index: moon.nakshatra_index,
-        moon_sign_index: moon.sign_index,
-        ayanamsa: b.ayanamsa,
-        days: 365
-      })
-    });
+    const res = await Store.post("/api/daily", {
+      lat: b.lat,
+      lon: b.lon,
+      tz_offset: b.tz_offset,
+      time_zone: b.time_zone,
+      moon_nakshatra_index: moon.nakshatra_index,
+      moon_sign_index: moon.sign_index,
+      ayanamsa: b.ayanamsa,
+      days: 365
+    }, currentProfileId, b);
     if (!res.ok) throw new Error("Daily request returned status " + res.status);
     const data = await res.json();
     if (requestId !== dailyRequestId) return;

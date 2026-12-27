@@ -22,7 +22,12 @@ const Store = (() => {
 
   function write(data) {
     memory.data = data;
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { sessionOnly = true; }
+    const raw = JSON.stringify(data);
+    try { localStorage.setItem(KEY, raw); } catch {
+      // Saved results can be rebuilt; people cannot. Make room before giving up.
+      clearResults();
+      try { localStorage.setItem(KEY, raw); } catch { sessionOnly = true; }
+    }
   }
 
   function state() {
@@ -34,8 +39,40 @@ const Store = (() => {
 
   // Keep computed results separate from the small profile and preference record.
   const chartKey = id => "astral.chart." + id;
+  const RESULTS = "astral.result.";
+  function clearResults(prefix = RESULTS) {
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k));
+    } catch { /* Session only. */ }
+  }
   function clearChart(id) {
     try { localStorage.removeItem(chartKey(id)); } catch { /* Session only. */ }
+    clearResults(RESULTS + id + ".");
+  }
+
+  /**
+   * POST for a saved person's chart, answered from this browser when the same
+   * question was already asked today. One result is kept per person and path;
+   * editing or deleting the person removes them.
+   */
+  async function post(path, payload, id, place) {
+    const body = JSON.stringify(payload);
+    const key = RESULTS + id + "." + path, asked = civilDateAt(place) + body;
+    if (id) {
+      try {
+        const entry = JSON.parse(localStorage.getItem(key));
+        if (entry?.schema === 1 && entry.asked === asked && entry.data) return { ok: true, status: 200, json: async () => entry.data };
+      } catch { /* An unreadable result can be rebuilt. */ }
+    }
+    const profile = id && JSON.stringify(profileToPayload(state().profiles.find(p => p.id === id) || {}));
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+    if (!res.ok || !id) return res;
+    const data = await res.json();
+    const now = state().profiles.find(p => p.id === id);
+    if (now && JSON.stringify(profileToPayload(now)) === profile) {
+      try { localStorage.setItem(key, JSON.stringify({ schema: 1, asked, data })); } catch { /* It will be calculated again. */ }
+    }
+    return { ok: true, status: res.status, json: async () => data };
   }
 
   function readChart(id, payload, engine) {
@@ -105,7 +142,7 @@ const Store = (() => {
       write(s);
     },
 
-    readChart, writeChart,
+    readChart, writeChart, post,
 
     pref(key, fallback) {
       const v = state().prefs[key];
@@ -137,4 +174,10 @@ function profileToPayload(profile) {
     place: b.place, lat: b.lat, lon: b.lon, tz_offset: b.tz_offset, time_zone: b.time_zone,
     ayanamsa: b.ayanamsa || "lahiri", node_type: b.node_type || "mean"
   };
+}
+
+/** The calendar date at a place, as YYYY-MM-DD. */
+function civilDateAt(place, at = Date.now()) {
+  if (!place.time_zone) return new Date(at + place.tz_offset * 3600000).toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("sv-SE", {timeZone:place.time_zone}).format(at);
 }

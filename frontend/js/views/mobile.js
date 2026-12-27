@@ -112,11 +112,7 @@ async function fetchReading(kundli) {
     today: civilDateAt(kundli.birth_input)
   });
   try {
-    const res = await fetch("/api/reading", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const res = await Store.post("/api/reading", payload, currentProfileId, kundli.birth_input);
     if (!res.ok) throw new Error("Reading endpoint failed");
     const data = await res.json();
     if (req !== readingReqId || kundli !== currentKundli) return null;
@@ -1236,11 +1232,6 @@ function fmtClockFromEpochMs(ms, tzOffsetHours) {
   return fmtClockFromEpochSec(Math.round(ms / 1000), tzOffsetHours);
 }
 
-function civilDateAt(place) {
-  if (!place.time_zone) return new Date(Date.now() + place.tz_offset * 3600000).toISOString().slice(0, 10);
-  return new Intl.DateTimeFormat("sv-SE", {timeZone:place.time_zone}).format(new Date());
-}
-
 async function loadAndRenderAlmanac(kundli) {
   const container = document.getElementById("container-almanac");
   if (!container || !kundli) return;
@@ -1269,11 +1260,7 @@ async function loadAndRenderAlmanac(kundli) {
 
   const request = almanacState.request = Symbol();
   try {
-    const res = await fetch("/api/almanac", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const res = await Store.post("/api/almanac", payload, currentProfileId, c);
     if (!res.ok) throw new Error((await res.json()).error || "Almanac error");
     const result = await res.json();
     if (request !== almanacState.request || kundli !== currentKundli) return;
@@ -1626,11 +1613,7 @@ async function loadAndRenderVarshaphal(kundli) {
 
   const request = varshaState.request = Symbol();
   try {
-    const res = await fetch("/api/solar-return", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const res = await Store.post("/api/solar-return", payload, currentProfileId, b);
     if (!res.ok) throw new Error((await res.json()).error || "Solar return calculation failed");
     const result = await res.json();
     if (request !== varshaState.request || kundli !== currentKundli) return;

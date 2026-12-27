@@ -30,10 +30,7 @@ async function renderBirthTimeView(data, force) {
   const state = btState;
   el.innerHTML = `<div class="loading-line">Testing every minute around your birth…</div>`;
   try {
-    const res = await fetch("/api/sensitivity", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.assign({}, payload, { window_minutes: btState.window }))
-    });
+    const res = await Store.post("/api/sensitivity", Object.assign({}, payload, { window_minutes: btState.window }), profile?.id, payload);
     if (!res.ok) throw new Error(res.status);
     const result = await res.json();
     if (state !== btState || data !== currentKundli) return;
