@@ -84,7 +84,6 @@ function setupEventListeners() {
 let chartRequest = 0;
 async function calculateKundli(payload, profileId = null, newProfile = null) {
   const request = ++chartRequest;
-  ++dailyRequestId;
   if (typeof alertsRequestId !== "undefined") ++alertsRequestId;
   try {
     const cached = Store.readChart(profileId, payload, REQUIRED_ENGINE_VERSION);
@@ -118,6 +117,8 @@ async function calculateKundli(payload, profileId = null, newProfile = null) {
       Store.setActive(profileId);
       Store.setPref("lastView", currentViewId());
     }
+    ++dailyRequestId;
+    clearInterval(todayTimer);
     currentKundli = data;
     currentKundli.name = payload.name || currentKundli.name || "Chart";
     data.birth_input.time_zone = payload.time_zone;
@@ -139,8 +140,6 @@ async function calculateKundli(payload, profileId = null, newProfile = null) {
 
     const todayEl = document.getElementById("container-today");
     if (todayEl) todayEl.innerHTML = '<div class="loading-line">Reading today’s sky…</div>';
-    const gdEl = document.getElementById("container-gooddays");
-    if (gdEl) gdEl.innerHTML = '<div class="loading-line">Scoring 365 sunrises…</div>';
     const matchEl = document.getElementById("container-matching-results");
     if (matchEl) matchEl.replaceChildren();
 
@@ -294,31 +293,60 @@ function setupChartTooltip() {
 }
 
 async function fetchDaily() {
+  clearInterval(todayTimer);
   if (!currentKundli) return;
   const requestId = ++dailyRequestId;
-  const b = currentKundli.birth_input;
-  const moon = currentKundli.planets.Moon;
+  const kundli = currentKundli;
+  const isActive = () => requestId === dailyRequestId && kundli === currentKundli;
+  const b = kundli.birth_input;
+  const moon = kundli.planets.Moon;
+  const profileId = currentProfileId;
+  const path = "/api/daily";
+  const year = {
+    lat: b.lat,
+    lon: b.lon,
+    tz_offset: b.tz_offset,
+    time_zone: b.time_zone,
+    moon_nakshatra_index: moon.nakshatra_index,
+    moon_sign_index: moon.sign_index,
+    ayanamsa: b.ayanamsa,
+    days: 365
+  };
+  const isFullYear = data => data?.calendar?.length === year.days;
+  const isCurrentYear = data => isFullYear(data) && dailyIsCurrent(data);
+  const calendar = document.getElementById("container-gooddays");
+  let updateToday;
   try {
-    const res = await Store.post("/api/daily", {
-      lat: b.lat,
-      lon: b.lon,
-      tz_offset: b.tz_offset,
-      time_zone: b.time_zone,
-      moon_nakshatra_index: moon.nakshatra_index,
-      moon_sign_index: moon.sign_index,
-      ayanamsa: b.ayanamsa,
-      days: 365
-    }, currentProfileId, b, dailyIsCurrent);
+    let res = await Store.post(path, year, profileId, b, isCurrentYear, { cacheOnly: true });
+    if (!isActive()) return;
+    if (!res) {
+      dailyData = null;
+      if (calendar) calendar.innerHTML = '<div class="loading-line">Scoring 365 sunrises…</div>';
+      try {
+        const preview = await Store.post(path, { ...year, days: 8 }, null, b);
+        if (preview.ok) {
+          const data = await preview.json();
+          if (isActive()) updateToday = renderTodayView(data, kundli);
+        }
+      } catch { /* The full year can still supply Today. */ }
+      if (!isActive()) return;
+      res = await Store.post(path, year, profileId, b, isCurrentYear, {
+        canSave: data => isActive() && isCurrentYear(data)
+      });
+    }
     if (!res.ok) throw new Error("Daily request returned status " + res.status);
     const data = await res.json();
-    if (requestId !== dailyRequestId) return;
+    if (!isActive()) return;
+    if (!isFullYear(data)) throw new Error("Daily request did not return a full year");
     dailyData = data;
-    renderTodayView(dailyData, currentKundli);
+    if (updateToday) updateToday(data);
+    else renderTodayView(data, kundli);
     renderGoodDaysView(dailyData);
   } catch (err) {
-    if (requestId !== dailyRequestId) return;
+    if (!isActive()) return;
     const msg = "Today’s timings are unavailable right now.";
-    ["container-today", "container-gooddays"].forEach(id => {
+    const containers = updateToday ? ["container-gooddays"] : ["container-today", "container-gooddays"];
+    containers.forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerHTML = `<div class="card"><div class="card-body">${msg}</div></div>`;
     });

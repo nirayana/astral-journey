@@ -54,9 +54,9 @@ const Store = (() => {
    * POST for a saved person's chart, answered from this browser when the same
    * question was already asked today. One result is kept per person and path;
    * editing or deleting the person removes them. `current` can reject a result
-   * that ran out before the day did.
+   * that ran out before the day did. A cache-only miss returns null.
    */
-  async function post(path, payload, id, place, current = () => true) {
+  async function post(path, payload, id, place, current = () => true, { cacheOnly = false, canSave = () => true } = {}) {
     const body = JSON.stringify(payload);
     const key = RESULTS + id + "." + path, asked = civilDateAt(place) + body;
     if (id) {
@@ -65,12 +65,13 @@ const Store = (() => {
         if (entry?.schema === 1 && entry.asked === asked && entry.data && current(entry.data)) return { ok: true, status: 200, json: async () => entry.data };
       } catch { /* An unreadable result can be rebuilt. */ }
     }
+    if (cacheOnly) return null;
     const profile = id && JSON.stringify(profileToPayload(state().profiles.find(p => p.id === id) || {}));
     const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body });
     if (!res.ok || !id) return res;
     const data = await res.json();
     const now = state().profiles.find(p => p.id === id);
-    if (now && JSON.stringify(profileToPayload(now)) === profile) {
+    if (now && JSON.stringify(profileToPayload(now)) === profile && canSave(data)) {
       try { localStorage.setItem(key, JSON.stringify({ schema: 1, asked, data })); } catch { /* It will be calculated again. */ }
     }
     return { ok: true, status: res.status, json: async () => data };

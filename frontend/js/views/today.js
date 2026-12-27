@@ -42,12 +42,18 @@ function renderTodayView(daily, kundli) {
   clearInterval(todayTimer);
   todayTimer = setInterval(() => {
     if (!dailyIsCurrent(daily)) {
-      clearInterval(todayTimer);
       fetchDaily();
       return;
     }
     refreshTodayLive(daily, kundli);
   }, 30000);
+
+  return full => {
+    if (daily.today.date !== full.today.date) renderWeekStrip(full);
+    else renderNextGoldenDay(full);
+    if (!dailyIsCurrent(daily)) refreshTodayLive(full, kundli);
+    daily = full;
+  };
 }
 
 /** The day runs to the next sunrise, and its reading changes when the Moon changes nakshatra. */
@@ -226,10 +232,6 @@ function renderWeekStrip(daily) {
   if (!el) return;
   const days = (daily.calendar || []).slice(0, 7);
   const taraNames = (daily.taras || []).map(t => t.name);
-  const nextGolden = (daily.calendar || []).slice(1).find(d => d.level === 3);
-  const nextGoldenHtml = nextGolden
-    ? `<p class="muted" style="font-size:0.82rem; margin-top:0.85rem;">Next golden day · <strong style="color:var(--text-main)">${fmtDate(parseISODate(nextGolden.date), { weekday: "long", day: "numeric", month: "short" })}</strong></p>`
-    : "";
   el.innerHTML = `
     <div class="week-strip">
       ${days.map((d, i) => {
@@ -242,8 +244,20 @@ function renderWeekStrip(daily) {
         </div>`;
       }).join("")}
     </div>
-    ${nextGoldenHtml}`;
+    <p id="today-next-golden" class="muted" style="font-size:0.82rem; margin-top:0.85rem;" hidden>Next golden day · <strong style="color:var(--text-main)"></strong></p>`;
   bindTooltips(el);
+  renderNextGoldenDay(daily);
+}
+
+function renderNextGoldenDay(daily) {
+  const el = document.getElementById("today-next-golden");
+  if (!el) return;
+  const nextGolden = (daily.calendar || []).find((d, i) => i > 0 && d.level === 3);
+  el.hidden = !nextGolden;
+  if (nextGolden) {
+    const date = fmtDate(parseISODate(nextGolden.date), { weekday: "long", day: "numeric", month: "short" });
+    if (el.firstElementChild.textContent !== date) el.firstElementChild.textContent = date;
+  }
 }
 
 /* ---------- Cosmic odometer ---------- */
