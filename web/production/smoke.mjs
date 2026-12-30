@@ -17,6 +17,36 @@ try {
   await dialog.waitFor({state:"hidden"});
   await page.locator("#container-chart-home").getByText(/Princess Diana/i).first().waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const chart = page.locator("#chart-home-diagram");
+  assert.match(await page.locator(".kundli-summary-card").innerText(), /Chandra Rashi · Aquarius/);
+  assert.equal(await chart.locator('[data-cell="4"] .chart-planet-label[data-body="Moon"]').count(), 1);
+  await chart.getByRole("button", {name:"Chandra Rashi", exact:true}).click();
+  assert.equal(await chart.locator('[data-cell="1"] .chart-planet-label[data-body="Moon"]').count(), 1);
+  await chart.getByRole("button", {name:"Moon aspects"}).click();
+  assert.match(await chart.locator(".chart-focus-caption").innerText(), /1st house from natal Moon/);
+  await chart.getByRole("button", {name:"South", exact:true}).click();
+  assert.equal(await chart.locator('[data-cell="1"] .lagna').textContent(), "Moon");
+  await chart.getByRole("button", {name:"Open full screen chart"}).click();
+  await page.getByRole("heading", {name:"Positions from natal Moon"}).waitFor();
+  await page.locator("#chart-canvas-dialog").getByRole("button", {name:"Done", exact:true}).click();
+  await chart.getByRole("button", {name:"Lagna", exact:true}).click();
+  assert.equal(await chart.locator('[data-cell="4"] .chart-planet-label[data-body="Moon"]').count(), 1);
+  await page.locator('.compare-pill-cta[href="#transits"]').click();
+  await page.locator("#transits-sky-chart svg").waitFor();
+  const gochar = page.locator("#container-transits-view");
+  await gochar.getByRole("button", {name:/From Moon/}).click();
+  assert.match(await page.locator("#transits-sky-chart svg").getAttribute("aria-label"), /natal Moon as house 1/);
+  await gochar.getByRole("button", {name:/From Rising/}).click();
+  assert.match(await page.locator("#transits-sky-chart svg").getAttribute("aria-label"), /natal Ascendant as house 1/);
+  await gochar.getByRole("button", {name:"Actual sky", exact:true}).click();
+  assert.match(await page.locator("#transits-sky-chart svg").getAttribute("aria-label"), /rising/);
+  const priorMoon = await page.locator("#tr-row-Moon .pos-list-top").innerText();
+  await gochar.getByRole("button", {name:"Next day", exact:true}).click();
+  await page.waitForFunction(previous => {
+    const moon = document.querySelector("#tr-row-Moon .pos-list-top");
+    return moon && moon.innerText !== previous;
+  }, priorMoon);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.setViewportSize({width:1280,height:840});
   await page.emulateMedia({colorScheme:"light"});
   await page.locator('.rail-link[href="#dashas"]').click();
@@ -27,7 +57,7 @@ try {
   assert.equal(new URL(reopened.url()).hash, "#dashas");
   assert.match(await reopened.locator("#rail-person-btn").textContent(), /Princess Diana/);
   assert.deepEqual(errors, []);
-  console.log("First visit, sample, Dashas and saved-screen restore passed.");
+  console.log("First visit, sample, Chandra Rashi, Gochar, Dashas and saved-screen restore passed.");
 } finally {
   await browser.close();
 }

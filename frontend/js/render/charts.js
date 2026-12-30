@@ -94,6 +94,38 @@ function layoutTokensInCell(count, maxRowWidth) {
   return out;
 }
 
+/** Re-anchor the same D1 signs to the natal Moon (Chandra Lagna); no planet is recalculated. */
+function makeMoonRashiChart(d1) {
+  const moon = d1?.placements?.Moon;
+  if (!moon || !Number.isInteger(moon.sign_index) || moon.sign_index < 0 || moon.sign_index > 11) return null;
+  const houses = {}, placements = {};
+  for (let h = 1; h <= 12; h++) {
+    const i = (moon.sign_index + h - 1) % 12;
+    houses[h] = { sign_index: i, sign: SIGN_NAMES[i], planets: [] };
+  }
+  for (const name of CHART_BODIES) {
+    const p = d1.placements[name];
+    if (!p) continue;
+    const house = ((p.sign_index - moon.sign_index + 12) % 12) + 1;
+    placements[name] = { ...p, house };
+    houses[house].planets.push(name);
+  }
+  return {
+    code: "D1", title: "Chandra Rashi",
+    description: "The same natal planets, with your Moon sign as house 1.",
+    reference_kind: "moon", ascendant_sign_index: moon.sign_index, ascendant_sign: moon.sign,
+    houses, placements
+  };
+}
+
+/** A chart reference is not always its actual rising sign. */
+function chartReferenceLabel(vargaData) {
+  const sign = vargaData?.ascendant_sign || "";
+  if (vargaData?.reference_kind === "moon") return `${sign} · natal Moon as house 1`;
+  if (vargaData?.reference_kind === "natal_ascendant") return `${sign} · natal Ascendant as house 1`;
+  return sign ? `${sign} rising` : "";
+}
+
 function getHouseRecord(vargaData, h) {
   const houses = vargaData.houses || {};
   return houses[h] || houses[String(h)] || { sign_index: (h - 1) % 12, sign: "Aries", planets: [] };
@@ -147,7 +179,8 @@ function chartOrd(n) {
  */
 function formatDrishtiFocusHtml(vargaData, planet, rawPlanets = {}) {
   if (!vargaData || !planet) {
-    const asc = vargaData && vargaData.ascendant_sign ? `${vargaData.ascendant_sign} rising · ` : "";
+    const reference = chartReferenceLabel(vargaData);
+    const asc = reference ? `${escapeHtml(reference)} · ` : "";
     return `<span class="chart-focus-idle">${asc}tap a planet for its position and aspects</span>`;
   }
   const placements = vargaData.placements || {};
@@ -156,7 +189,8 @@ function formatDrishtiFocusHtml(vargaData, planet, rawPlanets = {}) {
   const ink = PLANET_INK_VARS[planet] || "var(--text-main)";
   const natal = rawPlanets && rawPlanets[planet];
   const dms = vargaData.code === "D1" && natal && natal.dms ? ` (${natal.dms})` : "";
-  const place = `<strong style="color:${ink}">${planet}</strong> in ${p.sign}${dms}, ${chartOrd(p.house)} house`;
+  const from = vargaData.reference_kind === "moon" ? " from natal Moon" : vargaData.reference_kind === "natal_ascendant" ? " from natal Ascendant" : "";
+  const place = `<strong style="color:${ink}">${planet}</strong> in ${p.sign}${dms}, ${chartOrd(p.house)} house${from}`;
   if (planet === "Ascendant") {
     return `${place} · rising sign`;
   }
@@ -304,7 +338,7 @@ function renderNorthIndianChart(vargaData, rawPlanets = {}, options = {}) {
   const selected = options.selectedPlanet || null;
   const drishti = buildDrishtiSvgLayer(vargaData, "north", selected, uid);
 
-  let svg = `<svg viewBox="0 0 400 400" width="${size}" height="${size}" class="vedic-chart-svg" data-chart-style="north" role="img" aria-label="${(vargaData.title || "Birth chart").replace(/"/g, "&quot;")}, ${vargaData.ascendant_sign || ""} rising">`;
+  let svg = `<svg viewBox="0 0 400 400" width="${size}" height="${size}" class="vedic-chart-svg" data-chart-style="north" role="img" aria-label="${(vargaData.title || "Birth chart").replace(/"/g, "&quot;")}, ${escapeHtml(chartReferenceLabel(vargaData))}">`;
   if (drishti.defs) svg += `<defs>${drishti.defs}</defs>`;
 
   // Tint House 1 (top diamond) subtly in warm gold like ChartDiagram.swift
@@ -358,7 +392,7 @@ function renderSouthIndianChart(vargaData, rawPlanets = {}, options = {}) {
   const ascSignIdx = vargaData.ascendant_sign_index ?? 0;
   const placements = vargaData.placements || {};
 
-  let svg = `<svg viewBox="0 0 400 400" width="${size}" height="${size}" class="vedic-chart-svg" data-chart-style="south" role="img" aria-label="${(vargaData.title || "Birth chart").replace(/"/g, "&quot;")}, ${vargaData.ascendant_sign || ""} rising">`;
+  let svg = `<svg viewBox="0 0 400 400" width="${size}" height="${size}" class="vedic-chart-svg" data-chart-style="south" role="img" aria-label="${(vargaData.title || "Birth chart").replace(/"/g, "&quot;")}, ${escapeHtml(chartReferenceLabel(vargaData))}">`;
   if (drishti.defs) svg += `<defs>${drishti.defs}</defs>`;
 
   // Highlight ascendant sign cell subtly
@@ -402,7 +436,9 @@ function renderSouthIndianChart(vargaData, rawPlanets = {}, options = {}) {
     svg += `<g data-cell="${h}" data-x="${cx}" data-y="${cy}">`;
     svg += `<text x="${x0 + 86}" y="${y0 + 15}" font-size="10.5" fill="var(--text-faint, #8A9386)" text-anchor="end" pointer-events="none">${signAbbreviations[sIdx]}</text>`;
     if (h === 1) {
-      svg += `<text x="${x0 + 14}" y="${y0 + 25}" font-size="10.5" font-weight="650" fill="var(--gold, #B88A3E)" class="lagna" data-body="Ascendant" style="cursor:pointer">Asc</text>`;
+      const marker = vargaData.reference_kind === "moon" ? "Moon" : vargaData.reference_kind === "natal_ascendant" ? "Natal Asc" : "Asc";
+      const action = vargaData.reference_kind ? "" : ' data-body="Ascendant" style="cursor:pointer"';
+      svg += `<text x="${x0 + 14}" y="${y0 + 25}" font-size="10.5" font-weight="650" fill="var(--gold, #B88A3E)" class="lagna"${action}>${marker}</text>`;
     }
 
     const bodies = (hInfo.planets || []).filter(n => CHART_BODIES.includes(n));

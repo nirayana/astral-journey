@@ -31,6 +31,7 @@ const DEFAULT_PLANET_THEMES = {
 let readingCache = null;
 let readingForChart = null;
 let chartHomeSelectedPlanet = null;
+let chartHomeReference = "lagna";
 let allChartsSelectedPlanet = null;
 let allChartsCompareGrid = false;
 let referenceSelectedPlanet = null;
@@ -42,7 +43,7 @@ let allToolsExpanded = false;
 
 // Almanac / Transits / Varshaphal state
 let almanacState = { date: null, city: null, data: null, selectedPlanet: null };
-let transitsState = { dateTime: null, data: null, selectedPlanet: null };
+let transitsState = { dateTime: null, data: null, selectedPlanet: null, reference: "moon", loading: false, error: "" };
 let varshaState = { year: new Date().getFullYear(), city: null, varga: "D1", data: null, selectedPlanet: null };
 
 function isSimpleDepth() {
@@ -131,7 +132,7 @@ async function fetchReading(kundli) {
     Interactive Chart Card Helper (North/South + Tap-Planet Colored Drishti)
    ========================================================================== */
 
-function renderInteractiveChartBlock({ containerId, varga, rawPlanets, selectedPlanet, highlightPlanets, showHeader = true, showSubtitle = true, headerRightHtml = "" }) {
+function renderInteractiveChartBlock({ containerId, varga, rawPlanets, selectedPlanet, highlightPlanets, showHeader = true, showSubtitle = true, headerRightHtml = "", headerBelowHtml = "" }) {
   const fn = currentChartStyle === "south" ? renderSouthIndianChart : renderNorthIndianChart;
   const svg = fn(varga, rawPlanets || {}, {
     size: 420,
@@ -149,6 +150,7 @@ function renderInteractiveChartBlock({ containerId, varga, rawPlanets, selectedP
           </div>
           <div class="chart-card-actions">${headerRightHtml}</div>
         </div>` : ""}
+      ${headerBelowHtml}
       <div class="chart-svg-stage" data-interactive-svg="true">${svg}</div>
       <div class="chart-focus-caption" aria-live="polite">${focusHtml}</div>
     </div>`;
@@ -204,6 +206,13 @@ function expandButtonHtml(code = "D1") {
    1. CHART HOME (ChartHomeView.swift — matches ipad-chart.png)
    ========================================================================== */
 
+function setChartHomeReference(reference) {
+  chartHomeReference = reference;
+  chartHomeSelectedPlanet = null;
+  renderChartHomeView(currentKundli);
+  document.querySelector('#chart-home-diagram [aria-pressed="true"]')?.focus({preventScroll:true});
+}
+
 function renderChartHomeView(kundli) {
   const el = document.getElementById("container-chart-home");
   if (!el || !kundli) return;
@@ -211,8 +220,10 @@ function renderChartHomeView(kundli) {
   const moon = kundli.planets.Moon;
   const sun = kundli.planets.Sun;
   const d1 = kundli.vargas.D1;
+  const chandra = makeMoonRashiChart(d1);
+  const moonMode = chartHomeReference === "moon" && !!chandra;
   const profile = currentProfileId ? Store.getProfile(currentProfileId) : null;
-  const acc = profile ? profile.timeAccuracy : "exact";
+  const acc = profile?.timeAccuracy || "exact";
 
   let strongestLine = "Planet and house strength, with the reasons";
   if (readingCache && readingCache.shadbala && readingCache.shadbala.planets) {
@@ -224,8 +235,8 @@ function renderChartHomeView(kundli) {
     <div style="margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--bg-sunken); border:1px solid var(--border-light);">
       <div style="font-weight:600; font-size:0.86rem; color:var(--warning);">◷ ${acc === "unknown" ? "Birth time unknown" : "Birth time approximate"}</div>
       <div class="muted" style="font-size:0.83rem; margin-top:3px;">${acc === "unknown"
-        ? "Until a birth time is added, the rising sign and houses are only an estimate."
-        : "The rising sign and houses can shift if the recorded time is off."}</div>
+        ? "Until a birth time is added, the rising sign and houses are only an estimate. The Moon can also change signs during the day."
+        : "The rising sign and houses can shift if the recorded time is off; a Moon close to a sign boundary can also shift."}</div>
       <div style="margin-top:8px; display:flex; gap:14px; font-size:0.84rem; font-weight:600;">
         <a href="#birthtime">See what depends on it →</a>
       </div>
@@ -238,12 +249,13 @@ function renderChartHomeView(kundli) {
       ${simple ? `
         <div class="kundli-gloss">How you meet the world.</div>
         <div class="kundli-placements-lines">
-          <div><strong>Moon in ${escapeHtml(moon.sign)}</strong> <span class="muted">· the mind and heart</span></div>
+          <div><strong>Chandra Rashi · ${escapeHtml(moon.sign)}</strong> <span class="muted">· Moon sign${acc !== "exact" ? " (estimated time)" : ""}</span></div>
           <div><strong>Sun in ${escapeHtml(sun.sign)}</strong> <span class="muted">· the core self</span></div>
         </div>
       ` : `
-        <div class="kundli-gloss">Moon in ${escapeHtml(moon.sign)}, ${escapeHtml(moon.nakshatra)} (Pada ${moon.pada}) · Sun in ${escapeHtml(sun.sign)}</div>
+        <div class="kundli-gloss">Sun in ${escapeHtml(sun.sign)}</div>
         <div class="kundli-placements-lines">
+          <div><strong>Chandra Rashi · ${escapeHtml(moon.sign)}</strong> <span class="muted">· ${escapeHtml(moon.dms)} · ${escapeHtml(moon.nakshatra)} (Pada ${moon.pada})${acc !== "exact" ? " · estimated time" : ""}</span></div>
           <div><strong>Ascendant</strong> <span class="muted">· ${escapeHtml(kundli.ascendant.dms)} · ${escapeHtml(kundli.ascendant.nakshatra)} · Lord ${escapeHtml(kundli.ascendant.sign_lord)}</span></div>
         </div>
       `}
@@ -253,21 +265,26 @@ function renderChartHomeView(kundli) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
           Compare with someone
         </a>
+        <a class="compare-pill-cta" href="#transits">☽︎ View transits · Gochar</a>
       </div>
     </div>`;
 
   const d1Right = `
     ${chartStyleMiniToggleHtml("renderChartHomeView(currentKundli)")}
     <a href="#charts" style="font-size:0.86rem; font-weight:600; text-decoration:none; color:var(--matcha-dark); white-space:nowrap;">All 16</a>
-    ${expandButtonHtml("D1")}`;
+    ${expandButtonHtml(moonMode ? "CHANDRA" : "D1")}`;
 
   const chartCard = renderInteractiveChartBlock({
     containerId: "chart-home-diagram",
-    varga: d1,
+    varga: moonMode ? chandra : d1,
     rawPlanets: kundli.planets,
     selectedPlanet: chartHomeSelectedPlanet,
-    showSubtitle: false,
-    headerRightHtml: d1Right
+    showSubtitle: moonMode,
+    headerRightHtml: d1Right,
+    headerBelowHtml: chandra ? `<div class="ios-segmented" role="group" aria-label="Chart reference" style="margin:10px 0;">
+      <button type="button" class="seg-option ${!moonMode ? "active" : ""}" aria-pressed="${!moonMode}" onclick="setChartHomeReference('lagna')">Lagna</button>
+      <button type="button" class="seg-option ${moonMode ? "active" : ""}" aria-pressed="${moonMode}" onclick="setChartHomeReference('moon')">Chandra Rashi</button>
+    </div>` : ""
   });
 
   const run = kundli.dashas && kundli.dashas.current_running;
@@ -927,15 +944,16 @@ async function renderStrengthMobileView(kundli) {
    ========================================================================== */
 
 function renderIosPositionsCard(kundli, code) {
-  const varga = kundli.vargas[code] || kundli.vargas.D1;
-  if (code === "D1") {
+  const moonMode = code === "CHANDRA";
+  const varga = moonMode ? makeMoonRashiChart(kundli.vargas.D1) : (kundli.vargas[code] || kundli.vargas.D1);
+  if (code === "D1" || moonMode) {
     const rows = [
-      {
+      ...(!moonMode ? [{
         name: "Ascendant",
         signDms: `${kundli.ascendant.sign} ${kundli.ascendant.dms}`,
         detail: `${kundli.ascendant.nakshatra} ${kundli.ascendant.pada}`,
         note: `Lord ${kundli.ascendant.sign_lord}`
-      },
+      }] : []),
       ...CHART_BODIES.map(name => {
         const p = kundli.planets[name];
         const flags = [
@@ -945,7 +963,7 @@ function renderIosPositionsCard(kundli, code) {
         return {
           name,
           signDms: `${p.sign} ${p.dms}`,
-          detail: `${p.nakshatra} ${p.pada} · house ${p.house}`,
+          detail: `${p.nakshatra} ${p.pada} · house ${moonMode ? varga.placements[name].house + " from Moon" : p.house}`,
           note: (p.dignity || "") + (flags ? ` · ${flags}` : "")
         };
       })
@@ -953,12 +971,12 @@ function renderIosPositionsCard(kundli, code) {
     return `
       <div class="card">
         <div class="card-header">
-          <h3>Planetary positions</h3>
+          <h3>${moonMode ? "Positions from natal Moon" : "Planetary positions"}</h3>
           <span class="card-kicker">${escapeHtml((kundli.ayanamsa_name || "lahiri").toUpperCase())} ${escapeHtml(kundli.ayanamsa_dms || "")}</span>
         </div>
         <div class="card-body">
           ${rows.map(r => `
-            <div class="pos-list-row" style="cursor:pointer;" onclick="allChartsSelectedPlanet = allChartsSelectedPlanet === '${r.name}' ? null : '${r.name}'; renderAllChartsView(currentKundli);">
+            <div class="pos-list-row"${moonMode ? "" : ` style="cursor:pointer;" onclick="allChartsSelectedPlanet = allChartsSelectedPlanet === '${r.name}' ? null : '${r.name}'; renderAllChartsView(currentKundli);"`}>
               ${planetGlyphHtml(r.name, 26)}
               <div class="pos-list-main">
                 <div class="pos-list-top">
@@ -971,7 +989,7 @@ function renderIosPositionsCard(kundli, code) {
                 </div>
               </div>
             </div>`).join("")}
-          <div class="muted" style="font-size:0.74rem; margin-top:10px;">R retrograde · C combust · Tap any planet to show its drishti</div>
+          <div class="muted" style="font-size:0.74rem; margin-top:10px;">R retrograde · C combust · Tap any planet on the chart to show its drishti</div>
         </div>
       </div>`;
   }
@@ -1452,115 +1470,227 @@ const SUPPORTIVE_GOCHAR_FROM_MOON = {
   Ketu: [3, 6, 11]
 };
 
+// The Gochar table and sky chart are calculated together by AstralEngine. These
+// views only re-count the same whole signs; they never calculate the planets.
+function transitReferenceChart(sky, kind, natalSignIndex) {
+  const base = sky.vargas.D1;
+  if (kind === "sky") return Object.assign({}, base, {
+    title: "Transit sky",
+    description: "Rising sign at the birth location for the selected moment."
+  });
+  const houses = {}, placements = {};
+  for (let house = 1; house <= 12; house++) {
+    const sign = (natalSignIndex + house - 1) % 12;
+    houses[house] = { sign: SIGN_NAMES[sign], sign_index: sign, planets: [] };
+  }
+  for (const name of CHART_BODIES) {
+    const placement = base.placements[name];
+    if (!placement) continue;
+    const house = (placement.sign_index - natalSignIndex + 12) % 12 + 1;
+    placements[name] = Object.assign({}, placement, { house });
+    houses[house].planets.push(name);
+  }
+  return {
+    code: "D1", title: kind === "moon" ? "From Moon" : "From Rising",
+    description: kind === "moon" ? "Your natal Moon sign is house 1." : "Your natal Ascendant sign is house 1.",
+    reference_kind: kind === "moon" ? "moon" : "natal_ascendant",
+    ascendant_sign: SIGN_NAMES[natalSignIndex], ascendant_sign_index: natalSignIndex,
+    houses, placements
+  };
+}
+
+function localTransitDateTime(date = new Date()) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function transitDateError(value) {
+  const date = new Date(value);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ||
+      !Number.isFinite(date.getTime()) || localTransitDateTime(date) !== value) {
+    return "Choose a valid local date and time. The clocks may have skipped this time.";
+  }
+  if (value < "1850-01-01T00:00" || value > "2049-12-31T23:59") {
+    return "Choose a date between 1850 and 2049.";
+  }
+  return "";
+}
+
 async function loadAndRenderTransits(kundli) {
   const container = document.getElementById("container-transits-view");
   if (!container || !kundli) return;
-  if (!transitsState.dateTime) {
-    const now = new Date();
-    transitsState.dateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }
-  const asOfSec = Math.round(new Date(transitsState.dateTime).getTime() / 1000);
-  const payload = Object.assign({}, kundli.birth_input, { as_of: asOfSec, transit_tz_offset: -new Date(transitsState.dateTime).getTimezoneOffset()/60 });
+  if (!transitsState.dateTime) transitsState.dateTime = localTransitDateTime();
+  const dateTime = transitsState.dateTime;
   const request = transitsState.request = Symbol();
+  transitsState.data = null;
+  transitsState.error = transitDateError(dateTime);
+  transitsState.loading = !transitsState.error;
+  drawTransitsDom(kundli);
+  if (transitsState.error) return;
+
+  const localMoment = new Date(dateTime);
+  const asOfSec = Math.round(localMoment.getTime() / 1000);
+  const payload = Object.assign({}, kundli.birth_input, {
+    as_of: asOfSec, transit_tz_offset: -localMoment.getTimezoneOffset() / 60
+  });
   try {
     const res = await fetch("/api/transit-snapshot", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error((await res.json()).error || "Transit calculation failed");
+    if (!res.ok) {
+      const result = await res.json().catch(() => ({}));
+      throw new Error(result.error || "Transit calculation failed");
+    }
     const result = await res.json();
+    if (!result.sky_chart?.vargas?.D1 || !result.transits?.transits)
+      throw new Error("The transit calculation returned no chart.");
     if (request !== transitsState.request || kundli !== currentKundli) return;
     transitsState.data = result;
+    transitsState.loading = false;
     drawTransitsDom(kundli);
   } catch (err) {
     if (request !== transitsState.request || kundli !== currentKundli) return;
-    container.innerHTML = `<div class="card"><div class="card-body">${escapeHtml(err.message)}</div></div>`;
+    transitsState.loading = false;
+    transitsState.error = err.message || "Transit calculation failed. Please try again.";
+    drawTransitsDom(kundli);
   }
 }
 
 function shiftTransitsDays(days) {
-  const cur = transitsState.dateTime ? new Date(transitsState.dateTime) : new Date();
+  let cur = transitsState.dateTime ? new Date(transitsState.dateTime) : new Date();
+  if (!Number.isFinite(cur.getTime())) cur = new Date();
   cur.setDate(cur.getDate() + days);
-  transitsState.dateTime = new Date(cur.getTime() - cur.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  transitsState.dateTime = localTransitDateTime(cur);
   loadAndRenderTransits(currentKundli);
+}
+
+function setTransitReference(kind) {
+  if (!["moon", "ascendant", "sky"].includes(kind)) return;
+  transitsState.reference = kind;
+  if (transitsState.selectedPlanet === "Ascendant" && kind !== "sky") transitsState.selectedPlanet = null;
+  drawTransitsDom(currentKundli);
+  document.querySelector(`[data-transit-reference="${kind}"]`)?.focus({ preventScroll: true });
+}
+
+function selectTransitPlanet(name) {
+  if (!CHART_BODIES.includes(name)) return;
+  transitsState.selectedPlanet = transitsState.selectedPlanet === name ? null : name;
+  drawTransitsDom(currentKundli);
+  document.getElementById(`tr-row-${name}`)?.focus({ preventScroll: true });
 }
 
 function drawTransitsDom(kundli) {
   const container = document.getElementById("container-transits-view");
   const data = transitsState.data;
-  if (!container || !data || !kundli) return;
-  const trMap = (data.transits && data.transits.transits) || {};
-  const insights = (data.transits && data.transits.insights) || [];
-  const sky = data.sky_chart;
+  if (!container || !kundli) return;
+  const natalMoon = kundli.planets.Moon;
+  const natalAsc = kundli.ascendant;
+  const birth = kundli.birth_input || {};
+  const birthAccuracy = Store.getProfile(currentProfileId)?.timeAccuracy || "exact";
+  const unknownBirthTime = birthAccuracy === "unknown";
+  if (unknownBirthTime && transitsState.reference === "ascendant") transitsState.reference = "moon";
+  const moonDegree = natalMoon.degree_in_sign;
+  const nearMoonBoundary = Number.isFinite(moonDegree) && Math.min(moonDegree, 30 - moonDegree) <= 1;
+  const cuspCaveat = nearMoonBoundary ? "The calculated natal Moon is within 1° of a sign boundary; a different birth time could alter this reference." : "";
+  const timeCaveat = unknownBirthTime
+    ? "Birth time is unknown: the natal Moon sign and its houses use the noon estimate and may differ if the Moon changed signs that day. Rising houses cannot be established."
+    : birthAccuracy === "approx" ? "Birth time is approximate: natal Moon and Rising houses may change if a sign boundary is crossed." : "";
+  const differentConvention = (birth.ayanamsa || "lahiri") !== "lahiri" || (birth.node_type || "mean") !== "mean";
+  const canInterpretTransit = !unknownBirthTime && !differentConvention && !(birthAccuracy === "approx" && nearMoonBoundary);
+  const birthConvention = escapeHtml((birth.ayanamsa || "lahiri").replaceAll("_", " ")) + " · " + escapeHtml(birth.node_type || "mean") + " nodes";
 
-  container.innerHTML = `
+  const controls = `
     <div class="card" style="margin-bottom:16px;">
       <div class="card-body" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
-        <div>
-          <label class="ios-eyebrow" for="tr-dt" style="display:block;">Transit moment · ${escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone)} · Lahiri, mean nodes</label>
-          <input id="tr-dt" type="datetime-local" class="ob-input" style="min-height:38px; padding:6px 10px;" value="${transitsState.dateTime}">
+        <div style="max-width:100%;">
+          <label class="ios-eyebrow" for="tr-dt" style="display:block;">Transit moment · ${escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone || "local time")}</label>
+          <input id="tr-dt" type="datetime-local" class="ob-input" style="min-height:44px; padding:6px 10px; max-width:100%;" min="1850-01-01T00:00" max="2049-12-31T23:59" value="${escapeHtml(transitsState.dateTime)}">
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(-7)">−7d</button>
-          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(-1)">−1d</button>
+          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(-7)" aria-label="Previous week">−7d</button>
+          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(-1)" aria-label="Previous day">−1d</button>
           <button type="button" class="topbar-pill-btn" onclick="transitsState.dateTime=null; loadAndRenderTransits(currentKundli);">Now</button>
-          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(1)">+1d</button>
-          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(7)">+7d</button>
+          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(1)" aria-label="Next day">+1d</button>
+          <button type="button" class="topbar-pill-btn" onclick="shiftTransitsDays(7)" aria-label="Next week">+7d</button>
         </div>
-      </div>
-    </div>
-
-    <div class="ios-columns">
-      <div class="ios-stack">
-        ${renderInteractiveChartBlock({
-          containerId: "transits-sky-chart",
-          varga: Object.assign({}, sky.vargas.D1, { title: "Transit Sky (Gochar)" }),
-          rawPlanets: sky.planets,
-          selectedPlanet: transitsState.selectedPlanet,
-          headerRightHtml: chartStyleMiniToggleHtml("drawTransitsDom(currentKundli)")
-        })}
-
-        ${insights.length ? `
-          <div class="card">
-            <div class="card-header"><h3>Active transit themes</h3><span class="card-kicker">From ${escapeHtml(kundli.planets.Moon.sign)} Moon</span></div>
-            <div class="card-body" style="display:grid; gap:10px;">
-              ${insights.map(line => `<div style="font-size:0.9rem; padding-left:11px; border-left:2px solid var(--matcha-pale);">${escapeHtml(line)}</div>`).join("")}
-            </div>
-          </div>` : ""}
-      </div>
-
-      <div class="ios-stack">
-        <div class="card">
-          <div class="card-header">
-            <h3>Gochar positions</h3>
-            <span class="card-kicker">Natal Moon: ${escapeHtml(kundli.planets.Moon.sign)} · Rising: ${escapeHtml(kundli.ascendant.sign)}</span>
-          </div>
-          <div class="card-body">
-            ${CHART_BODIES.filter(p => trMap[p]).map(name => {
-              const t = trMap[name];
-              const sp = sky.planets[name] || {};
-              const supportive = (SUPPORTIVE_GOCHAR_FROM_MOON[name] || []).includes(t.house_from_moon);
-              return `
-                <div class="pos-list-row" style="cursor:pointer;" onclick="transitsState.selectedPlanet = transitsState.selectedPlanet === '${name}' ? null : '${name}'; drawTransitsDom(currentKundli);">
-                  ${planetGlyphHtml(name, 26)}
-                  <div class="pos-list-main">
-                    <div class="pos-list-top">
-                      <strong>${escapeHtml(name)}${t.retrograde && name !== "Rahu" && name !== "Ketu" ? " ᴿ" : ""}</strong>
-                      <span style="font-variant-numeric:tabular-nums;">${escapeHtml(t.sign)} ${escapeHtml(t.dms)}</span>
-                    </div>
-                    <div class="pos-list-sub">
-                      <span><strong style="color:${supportive ? "var(--success)" : "var(--text-muted)"}">${ordinal(t.house_from_moon)} from Moon${supportive ? " ✓" : ""}</strong> · ${ordinal(t.house_from_asc)} from Rising</span>
-                      <span>${escapeHtml(sp.nakshatra || "")}${sp.pada ? ` ${sp.pada}` : ""}</span>
-                    </div>
-                  </div>
-                </div>`;
-            }).join("")}
-            <div class="muted" style="font-size:0.75rem; margin-top:10px;">✓ Classical supportive Gochar house counted from your natal Moon</div>
-          </div>
-        </div>
+        <div style="width:100%; font-size:.78rem;" class="muted">Sidereal Lahiri · mean nodes. Your birth chart stays unchanged.${differentConvention ? ` Natal reference signs use your saved settings (${birthConvention}); this is a cross-convention comparison.` : ""}${[timeCaveat, cuspCaveat].filter(Boolean).map(note => `<br>${escapeHtml(note)}`).join("")}</div>
       </div>
     </div>`;
+
+  if (!data) {
+    container.innerHTML = controls + (transitsState.error
+      ? `<div class="card"><div class="card-body"><p role="alert">${escapeHtml(transitsState.error)}</p><button type="button" class="topbar-pill-btn" onclick="loadAndRenderTransits(currentKundli)">Try again</button></div></div>`
+      : `<div class="card"><div class="card-body loading-line" role="status">Calculating the sky for this moment…</div></div>`);
+  } else {
+    const trMap = data.transits.transits;
+    const insights = data.transits.insights || [];
+    const sky = data.sky_chart;
+    const isSky = transitsState.reference === "sky";
+    const natalRef = transitsState.reference === "moon" ? natalMoon : natalAsc;
+    const chart = transitReferenceChart(sky, transitsState.reference, natalRef.sign_index);
+    const options = [["moon", "From Moon"], ["ascendant", "From Rising"], ["sky", "Actual sky"]];
+    const timeLabel = new Date(data.transits.timestamp).toLocaleString(undefined, {
+      dateStyle: "medium", timeStyle: "short"
+    });
+    const utcLabel = new Date(data.transits.timestamp).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    container.innerHTML = controls + `
+      <div class="ios-columns">
+        <div class="ios-stack">
+          <div class="card">
+            <div class="card-body">
+              <div class="ios-eyebrow">Count houses from</div>
+              <div class="ios-segmented" role="group" aria-label="Transit chart reference">
+                ${options.map(([kind, label]) => `<button type="button" class="seg-option ${transitsState.reference === kind ? "active" : ""}" data-transit-reference="${kind}" aria-pressed="${transitsState.reference === kind}" ${unknownBirthTime && kind === "ascendant" ? 'disabled title="Birth time is unknown"' : ""} style="padding:9px 5px;white-space:normal;" onclick="setTransitReference('${kind}')">${label}</button>`).join("")}
+              </div>
+              <p class="muted" style="font-size:.78rem;margin:10px 0 0;">${isSky ? `Moment at ${escapeHtml(birth.place || "birth location")} · ${escapeHtml(timeLabel)}` : `Natal ${transitsState.reference === "moon" ? "Moon (Chandra Rashi)" : "Ascendant"}: ${escapeHtml(natalRef.sign)} · ${escapeHtml(timeLabel)}`}<br>${escapeHtml(utcLabel)}</p>
+            </div>
+          </div>
+          ${renderInteractiveChartBlock({
+            containerId: "transits-sky-chart", varga: chart,
+            rawPlanets: sky.planets, selectedPlanet: transitsState.selectedPlanet,
+            headerRightHtml: chartStyleMiniToggleHtml("drawTransitsDom(currentKundli)")
+          })}
+          ${insights.length && canInterpretTransit ? `
+            <div class="card">
+              <div class="card-header"><h3>Traditional transit themes</h3></div>
+              <div class="card-body" style="display:grid; gap:10px;">
+                <p class="muted" style="font-size:.78rem;margin:0;">These are Jyotish traditions, not predictions or guarantees.</p>
+                ${insights.map(line => `<div style="font-size:0.9rem; padding-left:11px; border-left:2px solid var(--matcha-pale);">${escapeHtml(line)}</div>`).join("")}
+              </div>
+            </div>` : ""}
+        </div>
+        <div class="ios-stack">
+          <div class="card">
+            <div class="card-header"><h3>Gochar positions</h3></div>
+            <div class="card-body">
+              <p class="muted" style="font-size:.82rem;margin:0 0 10px;">Natal Moon: <strong>${escapeHtml(natalMoon.sign)}</strong>${unknownBirthTime ? " (noon estimate) · Rising: unknown" : ` · Rising: <strong>${escapeHtml(natalAsc.sign)}</strong>`}</p>
+              ${CHART_BODIES.filter(p => trMap[p]).map(name => {
+                const t = trMap[name];
+                const sp = sky.planets[name] || {};
+                const supportive = canInterpretTransit && (SUPPORTIVE_GOCHAR_FROM_MOON[name] || []).includes(t.house_from_moon);
+                const selected = transitsState.selectedPlanet === name;
+                return `
+                  <button type="button" id="tr-row-${name}" aria-pressed="${selected}" class="pos-list-row" style="width:100%; text-align:left; color:inherit; font-family:inherit; background:${selected ? "var(--bg-secondary)" : "transparent"}; border:none; border-top:1px solid var(--border-light); cursor:pointer;" onclick="selectTransitPlanet('${name}')">
+                    ${planetGlyphHtml(name, 26)}
+                    <div class="pos-list-main">
+                      <div class="pos-list-top">
+                        <strong>${escapeHtml(name)}${t.retrograde && name !== "Rahu" && name !== "Ketu" ? " ᴿ" : ""}</strong>
+                        <span style="font-variant-numeric:tabular-nums;">${escapeHtml(t.sign)} ${escapeHtml(t.dms)}</span>
+                      </div>
+                      <div class="pos-list-sub" style="flex-wrap:wrap;">
+                        <span><strong style="color:${supportive ? "var(--success)" : "var(--text-muted)"}">${ordinal(t.house_from_moon)} from Moon${supportive ? " ✓" : ""}</strong>${unknownBirthTime ? "" : ` · ${ordinal(t.house_from_asc)} from Rising`}</span>
+                        <span>${escapeHtml(sp.nakshatra || "")}${sp.pada ? ` ${sp.pada}` : ""}</span>
+                      </div>
+                    </div>
+                  </button>`;
+              }).join("")}
+              <div class="muted" style="font-size:0.75rem; margin-top:10px;">${unknownBirthTime ? "These Moon-relative houses are estimates at the assumed noon." : !canInterpretTransit ? "Traditional themes are withheld when the reference is uncertain or conventions differ." : "✓ denotes a traditionally supportive whole-sign Gochar house, counted from your natal Moon. No event is guaranteed."}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
 
   const dtInput = document.getElementById("tr-dt");
   if (dtInput) dtInput.onchange = () => {
@@ -1569,7 +1699,7 @@ function drawTransitsDom(kundli) {
       loadAndRenderTransits(currentKundli);
     }
   };
-  bindInteractiveChartClicks(document.getElementById("transits-sky-chart"), () => transitsState.selectedPlanet, (p) => {
+  if (data) bindInteractiveChartClicks(document.getElementById("transits-sky-chart"), () => transitsState.selectedPlanet, (p) => {
     transitsState.selectedPlanet = p;
     drawTransitsDom(kundli);
   });
@@ -1918,7 +2048,7 @@ function openChartCanvas(code = "D1") {
 function renderChartCanvasInner() {
   const body = document.getElementById("chart-canvas-body");
   if (!body || !currentKundli) return;
-  const varga = currentKundli.vargas[canvasVargaCode] || currentKundli.vargas.D1;
+  const varga = canvasVargaCode === "CHANDRA" ? makeMoonRashiChart(currentKundli.vargas.D1) : (currentKundli.vargas[canvasVargaCode] || currentKundli.vargas.D1);
   const fn = currentChartStyle === "south" ? renderSouthIndianChart : renderNorthIndianChart;
 
   body.innerHTML = `
@@ -1933,8 +2063,8 @@ function renderChartCanvasInner() {
       </div>
     </div>
     <div class="varga-strip" style="margin-bottom:14px;">
-      ${VARGA_CODES.filter(c => currentKundli.vargas[c]).map(c => `
-        <button type="button" class="chip-btn ${canvasVargaCode === c ? "active" : ""}" onclick="canvasVargaCode='${c}'; renderChartCanvasInner();">${c}</button>
+      ${[...VARGA_CODES, "CHANDRA"].filter(c => c === "CHANDRA" ? makeMoonRashiChart(currentKundli.vargas.D1) : currentKundli.vargas[c]).map(c => `
+        <button type="button" class="chip-btn ${canvasVargaCode === c ? "active" : ""}" onclick="canvasVargaCode='${c}'; canvasSelectedPlanet=null; renderChartCanvasInner();">${c === "CHANDRA" ? "Chandra Rashi" : c}</button>
       `).join("")}
     </div>
     <div class="ios-columns" style="align-items:center;">
