@@ -102,27 +102,22 @@ struct ChartDiagram: View {
 
     // MARK: Drishti
 
-    /// Houses a planet aspects, counted from its own: every planet the 7th; Mars also the 4th and
-    /// 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu cast none here.
+    /// Whole-sign aspects, counted forward from the occupied sign as one.
+    /// This app shows Rahu's 5th, 7th and 9th aspects; Ketu aspects are not assigned.
     /// What a tapped planet shows: where it sits, and the houses it aspects.
     static func focusLine(_ planet: String, in varga: VargaChart) -> Text {
         let name = Text(planet).foregroundColor(Theme.planetInk(planet)).bold()
         guard let p = varga.placements[planet] else { return name }
         let place = Text(" in \(p.sign), \(ordinal(p.house)) house")
         let aspects = aspects(of: planet)
-        guard !aspects.isEmpty else { return name + place + Text(" · no aspect in the classical count") }
+        guard !aspects.isEmpty else { return name + place + Text(" · no aspect shown under this convention") }
         let houses = aspects.map { ordinal((p.house + $0 - 2) % 12 + 1) }.formatted(.list(type: .and))
-        return name + place + Text(" · aspects the \(houses) house\(aspects.count > 1 ? "s" : "")")
+        let convention = planet == "Rahu" ? " · Rahu: 5th, 7th, 9th from its sign (forward count)" : ""
+        return name + place + Text(" · aspects the \(houses) house\(aspects.count > 1 ? "s" : "")\(convention)")
     }
 
     static func aspects(of planet: String) -> [Int] {
-        switch planet {
-        case "Rahu", "Ketu": []
-        case "Mars": [4, 7, 8]
-        case "Jupiter": [5, 7, 9]
-        case "Saturn": [3, 7, 10]
-        default: [7]
-        }
+        HouseTables.signAspectOffsets(planet)
     }
 
     private func select(_ planet: String?) {

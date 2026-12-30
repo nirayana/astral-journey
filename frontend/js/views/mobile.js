@@ -113,7 +113,10 @@ async function fetchReading(kundli) {
     today: civilDateAt(kundli.birth_input)
   });
   try {
-    const res = await Store.post("/api/reading", payload, currentProfileId, kundli.birth_input);
+    // Do not reuse a pre-Rahu-convention reading from browser storage on the day of this release.
+    const currentAspectConvention = data => data?.glossary?.some(term =>
+      term.term === "Aspect (drishti)" && term.meaning.includes("Ketu aspects are not assigned"));
+    const res = await Store.post("/api/reading", payload, currentProfileId, kundli.birth_input, currentAspectConvention);
     if (!res.ok) throw new Error("Reading endpoint failed");
     const data = await res.json();
     if (req !== readingReqId || kundli !== currentKundli) return null;

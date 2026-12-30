@@ -63,7 +63,14 @@ public enum HouseTables {
     static let grahas = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
     static let naturalMalefics: Set<String> = ["Sun", "Mars", "Saturn", "Rahu", "Ketu"]
     /// Aspects beyond the 7th, counted from the planet's own house.
-    static let specialAspects = ["Mars": [4, 8], "Jupiter": [5, 9], "Saturn": [3, 10]]
+    static let specialAspects = ["Mars": [4, 8], "Jupiter": [5, 9], "Saturn": [3, 10], "Rahu": [5, 9]]
+    /// Whole-sign display/delivery convention, distinct from numerical sputa Drishti Bala.
+    /// Count forward in zodiac order with the occupied sign as 1. Node traditions differ:
+    /// this app shows Rahu's 5th, 7th and 9th aspects and does not assign aspects to Ketu.
+    public static func signAspectOffsets(_ planet: String) -> [Int] {
+        guard grahas.contains(planet), planet != "Ketu" else { return [] }
+        return ([7] + (specialAspects[planet] ?? [])).sorted()
+    }
     static let kendras: Set<Int> = [1, 4, 7, 10]
     static let trikonas: Set<Int> = [1, 5, 9]
     static let dusthanas: Set<Int> = [6, 8, 12]
@@ -187,8 +194,7 @@ func computeHouseStrength(_ k: Kundli, shadbala: Shadbala) -> HouseStrength {
             let from = houseOf(p)
             guard from > 0 else { continue }
             let count = pyMod(h - from, 12) + 1           // this house, counted from the planet
-            let aspects = [7] + (HouseTables.specialAspects[p] ?? [])
-            let kind: Int? = count == 1 ? 0 : (p == "Rahu" || p == "Ketu" ? nil : aspects.first { $0 == count })
+            let kind: Int? = count == 1 ? 0 : HouseTables.signAspectOffsets(p).first { $0 == count }
             guard let kind else { continue }
             let said = facts(p, lord: lord)
             let how = kind == 0 ? "in it" : "\(HouseTables.ordinals[kind]!) aspect"
@@ -247,7 +253,8 @@ func computeHouseStrength(_ k: Kundli, shadbala: Shadbala) -> HouseStrength {
             sign's nature is strongest), plus Bhava Drishti Bala (sputa drishti on the madhya with \
             special aspects; Jupiter and Mercury in full, the rest a quarter; benefics add, malefics \
             subtract). In rupas, ranked within the chart. Bindus, sign-based occupants and aspects, and \
-            the lord's place from the house describe delivery and are never added in.
+            the lord's place from the house describe delivery and are never added in. Sign-based node convention: \
+            Rahu's 5th, 7th and 9th aspects counted forward; Ketu aspects are not assigned. Traditions differ.
             """,
         houses: houses, roles: roles)
 }

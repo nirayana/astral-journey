@@ -68,6 +68,14 @@ class BirthChartTests(unittest.TestCase):
         self.assertIn("repeated", self.chart(repeated, 400)["error"])
         self.assertEqual(self.chart(dict(repeated, tz_offset=0))["tz_offset"], 0)
 
+    def assert_node_aspects(self, chart, houses):
+        for planet, offsets in (("Rahu", (5, 7, 9)), ("Ketu", ())):
+            occupied = chart["planets"][planet]["house"]
+            expected = sorted([(occupied, 0)] + [((occupied + aspect - 2) % 12 + 1, aspect) for aspect in offsets])
+            actual = sorted((h["house"], i["aspect"]) for h in houses["houses"]
+                            for i in h["influences"] if i["planet"] == planet)
+            self.assertEqual(actual, expected, planet)
+
     def test_full_application_routes(self):
         fixture = ROOT / "ios/AstralKit/Tests/AstralEngineTests/Fixtures/delhi_predawn.json"
         expected = json.loads(fixture.read_bytes())["kundli"]
@@ -87,6 +95,7 @@ class BirthChartTests(unittest.TestCase):
         strength = self.request("/api/strength", b)
         self.assertEqual(len(strength["shadbala"]["planets"]), 7)
         self.assertEqual(len(strength["houses"]["houses"]), 12)
+        self.assert_node_aspects(full, strength["houses"])
         pair = self.request("/api/matching", {"boy": b, "girl": dict(b, day=8)})
         self.assertEqual(pair["matching"]["max_score"], 36)
         self.assertTrue(pair["insights"]["findings"])
@@ -94,6 +103,10 @@ class BirthChartTests(unittest.TestCase):
         self.assertEqual(len(reading["parts"]), 4)
         self.assertTrue(reading["topics"])
         self.assertEqual(len(reading["shadbala"]["planets"]), 7)
+        self.assert_node_aspects(full, reading["houses"])
+        term = next(t["meaning"] for t in reading["glossary"] if t["term"] == "Aspect (drishti)")
+        self.assertIn("5th, 7th and 9th", term)
+        self.assertIn("Ketu aspects are not assigned", term)
         almanac = self.request("/api/almanac", dict(b, year=2026, month=12, day=20))
         self.assertEqual(len(almanac["choghadiya"]), 16)
         self.assertGreaterEqual(len(almanac["rising"]), 12)

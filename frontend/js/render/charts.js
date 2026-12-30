@@ -3,7 +3,7 @@
  * - North Indian (Diamond Style: fixed houses, sign numbers 1..12, subtle gold House 1)
  * - South Indian (4x4 Perimeter Style: fixed signs Pisces..Aquarius, gold corner mark on Ascendant)
  * - Per-planet contrast-verified colors (Theme.planetInks)
- * - Tap/click any planet to draw its classical Parashari Drishti arcs in the planet's own color,
+ * - Tap/click any planet to draw its whole-sign Drishti arcs in the planet's own color,
  *   bowed away from center with radial target glow and aspect-number pill badges.
  */
 
@@ -132,14 +132,14 @@ function getHouseRecord(vargaData, h) {
 }
 
 /**
- * Classical Parashari whole-sign Drishti offsets (counting occupied house as 1, matching ChartDiagram.swift).
- * Every graha aspects the 7th; Mars also 4th & 8th; Jupiter 5th & 9th; Saturn 3rd & 10th.
- * Rahu and Ketu cast none in this classical count.
+ * Whole-sign Drishti offsets (occupied house is 1, counted forward in zodiac order).
+ * Seven classical planets: 7th; Mars also 4th & 8th, Jupiter 5th & 9th, Saturn 3rd & 10th.
+ * Selected node convention: Rahu 5th, 7th & 9th; Ketu not shown. Traditions differ.
  */
 function drishtiOffsets(planet) {
-  if (!planet || planet === "Ascendant" || planet === "Rahu" || planet === "Ketu") return [];
+  if (!planet || planet === "Ascendant" || planet === "Ketu") return [];
   if (planet === "Mars") return [4, 7, 8];
-  if (planet === "Jupiter") return [5, 7, 9];
+  if (planet === "Jupiter" || planet === "Rahu") return [5, 7, 9];
   if (planet === "Saturn") return [3, 7, 10];
   return [7];
 }
@@ -196,13 +196,13 @@ function formatDrishtiFocusHtml(vargaData, planet, rawPlanets = {}) {
   }
   const targets = drishtiTargets(vargaData, planet);
   if (!targets.length) {
-    return `${place} · <span class="muted">no aspect in the classical count</span>`;
+    return `${place} · <span class="muted">no aspect shown under this convention</span>`;
   }
   const housesText = formatOrdinalList(targets.map(t => {
     const occ = t.planets.length ? ` (${t.planets.map(n => PLANET_SHORT[n] || n).join(", ")})` : "";
     return `${chartOrd(t.house)}${occ}`;
   }));
-  return `${place} · aspects the ${housesText} house${targets.length > 1 ? "s" : ""}`;
+  return `${place} · aspects the ${housesText} house${targets.length > 1 ? "s" : ""}${planet === "Rahu" ? " · Rahu: 5th, 7th, 9th from its sign (forward count)" : ""}`;
 }
 
 /**
@@ -211,9 +211,9 @@ function formatDrishtiFocusHtml(vargaData, planet, rawPlanets = {}) {
 function describeDrishti(vargaData, planet) {
   if (!vargaData || !planet || planet === "Ascendant") return "";
   const targets = drishtiTargets(vargaData, planet);
-  if (!targets.length) return `${planet} casts no aspect in the classical count.`;
+  if (!targets.length) return `${planet} aspects are not shown under this convention.`;
   const list = formatOrdinalList(targets.map(t => `${chartOrd(t.house)} (${t.sign})`));
-  return `Aspects the ${list} house${targets.length > 1 ? "s" : ""}`;
+  return `Aspects the ${list} house${targets.length > 1 ? "s" : ""}${planet === "Rahu" ? " · Rahu: 5th, 7th, 9th from its sign (forward count)" : ""}`;
 }
 
 function buildDrishtiSvgLayer(vargaData, style, selectedPlanet, uid) {

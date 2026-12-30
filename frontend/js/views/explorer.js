@@ -1,6 +1,6 @@
 // Keep specialist tables together, one click from the birth chart.
 const referenceTools = {
-  drishti: ["Drishti", "Select a planet to trace its aspects in the birth chart. Count the occupied house as one.", renderAspectIndex],
+  drishti: ["Drishti", "Select a planet to trace its whole-sign aspects. Count its occupied house as one, forward in zodiac order. In this display Rahu has 5th, 7th and 9th aspects; Ketu aspects are not drawn. Traditions differ.", renderAspectIndex],
   divisions: ["Divisional table", "Compare signs or houses across all 16 divisions. Choose a division to open its chart.", renderDivisions],
   kp: ["KP star and sub-lords", "Krishnamurti ayanamsa for this table. Your saved birth chart keeps its own settings.", renderKp],
   patterns: ["Yogas and doshas", "Mangal dosha, Sade Sati, Kaal Sarp and the yogas in this chart.", (el, k) => {
@@ -52,7 +52,7 @@ function renderAspectIndex(el, k, selected = "Jupiter") {
       const received = CHART_BODIES.filter(p=>targets[p].some(t=>t.planets.includes(name)));
       return `<button type="button" value="${name}" aria-pressed="${name===selected}">
         ${planetGlyphHtml(name,30)}<span><strong>${name} · H${v.placements[name].house}</strong>
-        <span>${targets[name].map(t=>`${chartOrd(t.aspect)} → H${t.house} ${t.sign}`).join(" · ") || "No classical aspects"}</span>
+        <span>${targets[name].map(t=>`${chartOrd(t.aspect)} → H${t.house} ${t.sign}`).join(" · ") || "No aspects shown"}</span>
         <small>Receives from ${received.join(", ") || "no planet"}</small></span></button>`;
     }).join("")}</div></div>`;
   const select = name => renderAspectIndex(el,k,name);
@@ -146,7 +146,9 @@ async function renderGlossary(el,k) {
   }
   el.innerHTML = `<input type="search" class="tool-select" aria-label="Search terms" placeholder="Search terms">
     <dl class="card term-list">${reading.glossary.map(t=>`<div><dt>${escapeHtml(t.term)}</dt>
-    <dd>${escapeHtml(t.meaning)}</dd></div>`).join("")}</dl><p hidden>No matching terms.</p>`;
+    <dd>${escapeHtml(t.term === "Aspect (drishti)" && t.meaning.includes("Rahu and Ketu cast none here.")
+      ? t.meaning + " This describes the current reading engine; the chart diagrams and Drishti reference tool separately show Rahu’s 5th, 7th and 9th sign aspects, counted forward. Ketu is not shown. Traditions differ."
+      : t.meaning)}</dd></div>`).join("")}</dl><p hidden>No matching terms.</p>`;
   el.firstElementChild.oninput = e => {
     const q = e.target.value.trim().toLowerCase();
     for (const row of el.querySelectorAll("dl div")) row.hidden = !row.textContent.toLowerCase().includes(q);

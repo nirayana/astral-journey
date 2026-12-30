@@ -69,6 +69,33 @@ struct GoldenTests {
         }
     }
 
+    @Test("Whole-sign aspects use the selected Rahu convention", arguments: subjects)
+    func signAspects(subject: String) throws {
+        let offsets = ["Sun": [7], "Moon": [7], "Mars": [4, 7, 8], "Mercury": [7],
+                       "Jupiter": [5, 7, 9], "Venus": [7], "Saturn": [3, 7, 10],
+                       "Rahu": [5, 7, 9], "Ketu": []]
+        for (name, expected) in offsets {
+            #expect(HouseTables.signAspectOffsets(name) == expected)
+        }
+        #expect(HouseTables.signAspectOffsets("Ascendant").isEmpty)
+        let f = try Fixture(subject)
+        let chart = AstralEngine.kundli(f.birth, now: f.nowLocal, lifeEvents: false)
+        let report = AstralEngine.houseStrength(for: chart)
+        for (planet, expectedOffsets) in offsets {
+            let from = try #require(chart.planets[planet]?.house)
+            let expected = Dictionary(uniqueKeysWithValues: ([0] + expectedOffsets).map { aspect in
+                (aspect == 0 ? from : (from + aspect - 2) % 12 + 1, aspect)
+            })
+            let actual = report.houses.flatMap { h in
+                h.influences.filter { $0.planet == planet }.map { (h.house, $0.aspect) }
+            }
+            #expect(actual.count == expected.count)
+            for (house, aspect) in actual {
+                #expect(expected[house] == aspect)
+            }
+        }
+    }
+
     @Test("The comparison catches real differences")
     func comparatorIsStrict() throws {
         let f = try Fixture("delhi_predawn")

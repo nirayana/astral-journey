@@ -62,6 +62,17 @@ def check_boundaries():
     compare_native(dict(diana, tz_offset=1), chart)
 
 
+def check_node_aspects(houses):
+    for planet, offsets in (("Rahu", (5, 7, 9)), ("Ketu", ())):
+        actual = sorted((h["house"], i["aspect"]) for h in houses
+                        for i in h["influences"] if i["planet"] == planet)
+        occupied = [house for house, aspect in actual if aspect == 0]
+        assert len(occupied) == 1, (planet, actual)
+        expected = sorted([(occupied[0], 0)] + [((occupied[0] + aspect - 2) % 12 + 1, aspect)
+                                                 for aspect in offsets])
+        assert actual == expected, (planet, actual, expected)
+
+
 def test(item):
     operation, payload, key = item
     data = get("/api/" + operation, payload)
@@ -69,6 +80,19 @@ def test(item):
     if operation == "calculate":
         compare_native(sample, data)
         assert "is_337_valid" in data["ashtakavarga"]["sarvashtakavarga"]
+    if operation in {"strength", "reading"}:
+        houses = data["houses"]["houses"]
+        check_node_aspects(houses)
+        # Frozen values from the pre-change public strength API for this exact fictional birth.
+        # Sign-based influences are separate from the numerical Bhava Bala.
+        assert [h["rupas"] for h in houses] == [7.31, 12.33, 10.43, 9.83, 11.45, 6.0, 7.96, 8.66, 7.74, 7.36, 8.12, 7.53]
+        assert [h["rank"] for h in houses] == [11, 1, 3, 4, 2, 12, 7, 5, 8, 10, 6, 9]
+    if operation == "reading":
+        term = next(t["meaning"] for t in data["glossary"] if t["term"] == "Aspect (drishti)")
+        assert "5th, 7th and 9th" in term and "Ketu aspects are not assigned" in term
+        passages = [s for t in data["topics"] for s in t["statements"]
+                    if "aspects" in s["rule"] and "Rahu" in s["planets"]]
+        assert passages and all("Astral node convention" in s["source"] for s in passages)
     print(operation, "ok", flush=True)
 
 

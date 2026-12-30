@@ -147,7 +147,7 @@ public enum ReadingTables {
         ("Dasha", "A chapter of life ruled by one planet, in a fixed order, with shorter sub-chapters inside it."),
         ("Shadbala", "A planet's classical strength in six parts, against its own minimum: 1.00× meets it. It measures force, not luck."),
         ("Bhava Bala", "A house's strength in rupas, compared with the other houses in the same chart. The top three stand out; the bottom three sit further back."),
-        ("Aspect (drishti)", "A planet's influence on another house, which tradition calls “looking at” it. Counted by sign, every planet looks at the 7th sign from itself; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu cast none here."),
+        ("Aspect (drishti)", "A planet's influence on another house, which tradition calls “looking at” it. Counted forward by sign with the occupied sign as one, each of the seven classical planets looks at the 7th sign from itself; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Under Astral’s selected node convention Rahu looks at the 5th, 7th and 9th signs, while Ketu aspects are not assigned. Node traditions differ; this is separate from numerical Bhava Drishti Bala."),
         ("Functional benefic or malefic", "A planet's role for one rising sign, from the houses it rules: rulers of the 5th and 9th help; rulers of the 3rd, 6th and 11th strain."),
         ("Kshina Moon", "A Moon within 72° of the Sun. Parashari astrology counts it weak and a natural malefic."),
         ("Chara karakas", "Jaimini's seven roles, given to the planets by how far each has travelled through its sign: the furthest is the Atmakaraka, the least far the Darakaraka."),
@@ -643,7 +643,7 @@ private struct ReadingBuilder {
         }
     }
 
-    /// Planets that look at a house (drishti) by sign, as the house view lists them; the nodes cast none.
+    /// Planets that look at a house (drishti) by sign, including the app's selected node convention.
     private func aspects(on houseNumbers: [Int], rule: String, area: String) -> [(Reading.Statement, Bool)] {
         houseNumbers.compactMap { n -> (Reading.Statement, Bool)? in
             let h = house(n)
@@ -662,7 +662,10 @@ private struct ReadingBuilder {
             let facts = looking.map { i in
                 "\(cap(name(i.planet))) at \(k.planet(i.planet).dms) \(k.planet(i.planet).sign), your \(nth(k.planet(i.planet).house)) house, by its \(nth(i.aspect))-sign aspect: \(plainFacts(i.facts, house: n, planet: i.planet))."
             }
-            return (s("\(rule).\(n)", text, facts: facts, source: "Graha drishti by sign, BPHS", time: true,
+            let source = looking.contains { $0.planet == "Rahu" }
+                ? "Graha drishti by sign, Astral node convention (Rahu 5th, 7th, 9th)"
+                : "Graha drishti by sign, BPHS"
+            return (s("\(rule).\(n)", text, facts: facts, source: source, time: true,
                       calc: .houses, rule: rule, planets: looking.map(\.planet)), true)
         }
     }
