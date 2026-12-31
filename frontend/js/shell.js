@@ -85,6 +85,7 @@ function toggleWideFullScreen() {
   Store.setPref("wideFullScreen", full);
   const lbl = document.getElementById("fullscreen-label");
   if (lbl) lbl.textContent = full ? "Show screens" : "Full screen";
+  document.getElementById("topbar-fullscreen-btn")?.setAttribute("aria-label", full ? "Show screens" : "Full screen");
 }
 
 function setupShell() {
@@ -92,10 +93,25 @@ function setupShell() {
     document.body.classList.add("wide-fullscreen");
     const lbl = document.getElementById("fullscreen-label");
     if (lbl) lbl.textContent = "Show screens";
+    document.getElementById("topbar-fullscreen-btn")?.setAttribute("aria-label", "Show screens");
   }
 
   window.addEventListener("hashchange", () => showView(currentViewId()));
 
+  const banner = document.getElementById("claude-banner");
+  if (banner) {
+    banner.hidden = Store.pref("claudeBannerDismissed", false);
+    document.getElementById("dismiss-claude-banner")?.addEventListener("click", () => {
+      Store.setPref("claudeBannerDismissed", true);
+      banner.hidden = true;
+    });
+  }
+  const canvas = document.getElementById("chart-canvas-dialog");
+  document.getElementById("canvas-done")?.addEventListener("click", () => canvas.close());
+  canvas?.addEventListener("close", () => {
+    document.body.classList.remove("chart-canvas-open");
+    restoreCanvasOrigin();
+  });
   const fsBtn = document.getElementById("topbar-fullscreen-btn");
   if (fsBtn) fsBtn.addEventListener("click", toggleWideFullScreen);
 

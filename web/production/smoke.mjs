@@ -37,6 +37,33 @@ try {
     assert.match(await root.locator(".chart-focus-caption").innerText(), /no aspect shown under this convention/);
   };
   const chart = page.locator("#chart-home-diagram");
+  assert.ok(await page.locator("#claude-banner").isVisible());
+  assert.equal(await page.locator("#claude-banner a").getAttribute("href"), "https://claude.ai/directory/connectors/nirayana");
+  await chart.getByRole("button", {name:"D9", exact:true}).click();
+  assert.match(await chart.locator("h3").innerText(), /D9/);
+  const canvas = page.locator("#chart-canvas-dialog");
+  for (const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:844});
+    await chart.getByRole("button", {name:"Open full screen chart"}).click();
+    await canvas.getByRole("button", {name:"D9", exact:true}).waitFor();
+    assert.equal(await canvas.getByRole("button", {name:"D60", exact:true}).count(), 0);
+    await canvas.getByRole("button", {name:"More charts", exact:true}).click();
+    await canvas.getByRole("button", {name:"D60", exact:true}).click();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "D60");
+    await canvas.getByRole("button", {name:"Fewer charts", exact:true}).click();
+    await canvas.getByRole("button", {name:"South", exact:true}).click();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "South");
+    await canvas.getByRole("button", {name:"Done", exact:true}).click();
+    await canvas.waitFor({state:"hidden"});
+    await page.waitForFunction(() => document.activeElement.getAttribute("aria-label") === "Open full screen chart");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.match(await chart.locator("h3").innerText(), /D9/);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await chart.getByRole("button", {name:"Lagna", exact:true}).click();
+  await chart.getByRole("button", {name:"North", exact:true}).click();
+  await page.locator("#dismiss-claude-banner").click();
+  assert.ok(await page.locator("#claude-banner").isHidden());
   await checkRahu(chart);
   await checkKetu(chart);
   assert.match(await page.locator(".kundli-summary-card").innerText(), /Chandra Rashi · Aquarius/);
@@ -92,6 +119,7 @@ try {
   await reopened.goto(url, {waitUntil:"domcontentloaded"});
   await reopened.getByRole("heading", {name:"Pratyantardasha",exact:true}).waitFor();
   assert.equal(new URL(reopened.url()).hash, "#dashas");
+  assert.ok(await reopened.locator("#claude-banner").isHidden());
   assert.match(await reopened.locator("#rail-person-btn").textContent(), /Princess Diana/);
   const standalone = await context.newPage();
   standalone.on("pageerror", e => errors.push(e.message));

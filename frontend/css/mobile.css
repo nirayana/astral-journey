@@ -1424,3 +1424,51 @@ dialog.chart-canvas-dialog::backdrop {
     font-weight: 650;
   }
 }
+
+/* A quiet, locally dismissible native-connector invitation. */
+.claude-banner[hidden] { display: none; }
+.claude-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid light-dark(#dfac8c, #855b47);
+  border-radius: 14px;
+  background: light-dark(#fff0e4, #382a24);
+  color: light-dark(#6a3925, #f1d3bb);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+.claude-banner-mark { color: light-dark(#b05b36, #e9a078); font-size: 1.65rem; }
+.claude-banner a { color: inherit; font-weight: 700; white-space: nowrap; }
+#dismiss-claude-banner { border: 0; background: transparent; color: inherit; font-size: 1.4rem; cursor: pointer; min-width: 40px; min-height: 40px; border-radius: 999px; }
+#dismiss-claude-banner:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* Full screen is a modal, not a viewport sized grid that can widen its parent. */
+body.chart-canvas-open { overflow: hidden; }
+dialog.chart-canvas-dialog { box-sizing: border-box; max-width: calc(100vw - 24px); max-height: 92dvh; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.canvas-toolbar { position: sticky; top: -20px; z-index: 2; display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 10px 0; gap: 12px; margin-bottom: 8px; }
+.canvas-toolbar-label { color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+.canvas-columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.canvas-columns > div, .chart-card-top > div { min-width: 0; }
+.chart-card-top { flex-wrap: wrap; }
+.chart-card-top h3 { white-space: normal !important; }
+.varga-strip { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  dialog.chart-canvas-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: max(12px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); border-radius: 0; border: 0; }
+  .canvas-toolbar { top: -12px; }
+  .canvas-columns { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 920px) {
+  body.wide-fullscreen .rail { display: flex; }
+  .topbar { flex-wrap: wrap; gap: 6px; }
+  .topbar-left, .topbar-right { flex-wrap: wrap; min-width: 0; }
+  #topbar-person-name { max-width: 30vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+.chart-card-actions { flex-wrap: wrap; max-width: 100%; }
+@media (min-width: 921px) and (max-width: 1280px) {
+  body:not(.wide-fullscreen) .ios-columns { grid-template-columns: minmax(0,1fr); }
+}
+.chart-time-note { margin: 8px 0 12px; border-left: 3px solid var(--warning); padding: 7px 10px; color: var(--text-muted); font-size: .8rem; background: var(--bg-sunken); }

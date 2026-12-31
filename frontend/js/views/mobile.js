@@ -34,6 +34,7 @@ let chartHomeSelectedPlanet = null;
 let chartHomeReference = "lagna";
 let allChartsSelectedPlanet = null;
 let allChartsCompareGrid = false;
+let allChartsExpanded = false;
 let referenceSelectedPlanet = null;
 let referenceHighlightPlanets = [];
 let strengthLens = "planets";
@@ -193,16 +194,26 @@ function bindInteractiveChartClicks(rootEl, getCurrentPlanet, onSelectPlanet) {
   };
 }
 
+function restoreChartStyleControl(_previous, label) {
+  const dialog = document.getElementById("chart-canvas-dialog");
+  const root = dialog?.open ? dialog : document.querySelector(".view.active");
+  [...(root?.querySelectorAll('[aria-label="Chart layout"] button') || [])].find(b => b.textContent.trim() === label)?.focus({preventScroll:true});
+}
+
+function focusChartChoice(container, selector) {
+  document.getElementById(container)?.querySelector(selector)?.focus({preventScroll:true});
+}
+
 function chartStyleMiniToggleHtml(onChangeExpr) {
   return `
     <div class="ios-segmented" role="group" aria-label="Chart layout">
-      <button type="button" class="seg-option ${currentChartStyle === "north" ? "active" : ""}" onclick="setGlobalChartStyle('north'); ${onChangeExpr}">North</button>
-      <button type="button" class="seg-option ${currentChartStyle === "south" ? "active" : ""}" onclick="setGlobalChartStyle('south'); ${onChangeExpr}">South</button>
+      <button type="button" class="seg-option ${currentChartStyle === "north" ? "active" : ""}" aria-pressed="${currentChartStyle === "north"}" onclick="setGlobalChartStyle('north'); ${onChangeExpr}; restoreChartStyleControl(this, 'North')">North</button>
+      <button type="button" class="seg-option ${currentChartStyle === "south" ? "active" : ""}" aria-pressed="${currentChartStyle === "south"}" onclick="setGlobalChartStyle('south'); ${onChangeExpr}; restoreChartStyleControl(this, 'South')">South</button>
     </div>`;
 }
 
 function expandButtonHtml(code = "D1") {
-  return `<button type="button" class="topbar-pill-btn" style="padding:5px 9px;" title="Full screen chart" aria-label="Open full screen chart" onclick="openChartCanvas('${code}')">⤢</button>`;
+  return `<button type="button" class="topbar-pill-btn" style="padding:5px 9px;" title="Full screen chart" aria-label="Open full screen chart" onclick="openChartCanvas('${code}', this)">⤢</button>`;
 }
 
 /* ==========================================================================
@@ -225,6 +236,7 @@ function renderChartHomeView(kundli) {
   const d1 = kundli.vargas.D1;
   const chandra = makeMoonRashiChart(d1);
   const moonMode = chartHomeReference === "moon" && !!chandra;
+  const navamshaMode = chartHomeReference === "navamsha" && !!kundli.vargas.D9;
   const profile = currentProfileId ? Store.getProfile(currentProfileId) : null;
   const acc = profile?.timeAccuracy || "exact";
 
@@ -274,18 +286,19 @@ function renderChartHomeView(kundli) {
 
   const d1Right = `
     ${chartStyleMiniToggleHtml("renderChartHomeView(currentKundli)")}
-    <a href="#charts" style="font-size:0.86rem; font-weight:600; text-decoration:none; color:var(--matcha-dark); white-space:nowrap;">All 16</a>
-    ${expandButtonHtml(moonMode ? "CHANDRA" : "D1")}`;
+    <a href="#charts" style="font-size:0.86rem; font-weight:600; text-decoration:none; color:var(--matcha-dark); white-space:nowrap;">More charts</a>
+    ${expandButtonHtml(moonMode ? "CHANDRA" : navamshaMode ? "D9" : "D1")}`;
 
   const chartCard = renderInteractiveChartBlock({
     containerId: "chart-home-diagram",
-    varga: moonMode ? chandra : d1,
+    varga: moonMode ? chandra : navamshaMode ? kundli.vargas.D9 : d1,
     rawPlanets: kundli.planets,
     selectedPlanet: chartHomeSelectedPlanet,
-    showSubtitle: moonMode,
+    showSubtitle: moonMode || navamshaMode,
     headerRightHtml: d1Right,
     headerBelowHtml: chandra ? `<div class="ios-segmented" role="group" aria-label="Chart reference" style="margin:10px 0;">
-      <button type="button" class="seg-option ${!moonMode ? "active" : ""}" aria-pressed="${!moonMode}" onclick="setChartHomeReference('lagna')">Lagna</button>
+      <button type="button" class="seg-option ${!moonMode && !navamshaMode ? "active" : ""}" aria-pressed="${!moonMode && !navamshaMode}" onclick="setChartHomeReference('lagna')">Lagna</button>
+      ${kundli.vargas.D9 ? `<button type="button" class="seg-option ${navamshaMode ? "active" : ""}" aria-pressed="${navamshaMode}" onclick="setChartHomeReference('navamsha')">D9</button>` : ""}
       <button type="button" class="seg-option ${moonMode ? "active" : ""}" aria-pressed="${moonMode}" onclick="setChartHomeReference('moon')">Chandra Rashi</button>
     </div>` : ""
   });
@@ -1023,28 +1036,38 @@ function renderIosPositionsCard(kundli, code) {
     </div>`;
 }
 
+function chartTimeWarningHtml() {
+  const profile = currentProfileId ? Store.getProfile(currentProfileId) : null;
+  const accuracy = profile?.timeAccuracy || "exact";
+  if (accuracy === "exact") return "";
+  return `<p class="chart-time-note" role="note">Birth time ${accuracy === "unknown" ? "unknown" : "approximate"}: rising signs, houses and divisional charts (especially D9 and higher divisions) are estimates. <a href="#birthtime" onclick="document.getElementById('chart-canvas-dialog')?.close()">Check birth time</a>.</p>`;
+}
+
 function renderAllChartsView(kundli) {
   const container = document.getElementById("container-charts-all");
   if (!container || !kundli) return;
   const code = activeVargaCode || "D1";
   const varga = kundli.vargas[code] || kundli.vargas.D1;
 
+  const expanded = allChartsExpanded || allChartsCompareGrid || !["D1", "D9"].includes(code);
   const chipsHtml = `
-    <div class="varga-strip" role="tablist" aria-label="Divisional charts">
-      ${VARGA_CODES.filter(c => kundli.vargas[c]).map(c => `
-        <button type="button" class="chip-btn ${!allChartsCompareGrid && code === c ? "active" : ""}" onclick="allChartsCompareGrid=false; activeVargaCode='${c}'; renderAllChartsView(currentKundli);">${c}</button>
+    <div class="varga-strip" role="group" aria-label="Divisional charts">
+      ${(expanded ? VARGA_CODES : ["D1", "D9"]).filter(c => kundli.vargas[c]).map(c => `
+        <button type="button" class="chip-btn ${!allChartsCompareGrid && code === c ? "active" : ""}" aria-pressed="${!allChartsCompareGrid && code === c}" onclick="allChartsCompareGrid=false; activeVargaCode='${c}'; renderAllChartsView(currentKundli); focusChartChoice('container-charts-all', '[aria-pressed=true].chip-btn');">${c}</button>
       `).join("")}
-      <button type="button" class="chip-btn ${allChartsCompareGrid ? "active" : ""}" onclick="allChartsCompareGrid=!allChartsCompareGrid; renderAllChartsView(currentKundli);">All 16 grid</button>
+      ${expanded ? `<button type="button" class="chip-btn ${allChartsCompareGrid ? "active" : ""}" onclick="allChartsCompareGrid=!allChartsCompareGrid; renderAllChartsView(currentKundli);">All 16 grid</button>` : ""}
+      <button type="button" class="chip-btn" aria-expanded="${expanded}" onclick="allChartsExpanded=${!expanded}; if(!allChartsExpanded){allChartsCompareGrid=false; if(!['D1','D9'].includes(activeVargaCode)) activeVargaCode='D1';} renderAllChartsView(currentKundli); focusChartChoice('container-charts-all', '.chip-btn[aria-expanded]');">${expanded ? "Fewer charts" : "More charts"}</button>
     </div>`;
 
   if (allChartsCompareGrid) {
     const fn = currentChartStyle === "south" ? renderSouthIndianChart : renderNorthIndianChart;
     container.innerHTML = `
+      ${chartTimeWarningHtml()}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
         ${chipsHtml}
         ${chartStyleMiniToggleHtml("renderAllChartsView(currentKundli)")}
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap:14px;">
         ${VARGA_CODES.filter(c => kundli.vargas[c]).map(c => {
           const vg = kundli.vargas[c];
           return `
@@ -1072,6 +1095,7 @@ function renderAllChartsView(kundli) {
     </details>` : "";
 
   container.innerHTML = `
+    ${chartTimeWarningHtml()}
     <div style="margin-bottom:12px;">${chipsHtml}</div>
     <div class="ios-columns">
       <div class="ios-stack">
@@ -2037,15 +2061,28 @@ function rerenderActiveMobileViews() {
 /* Full-screen ChartCanvas (ChartCanvas.swift) */
 let canvasVargaCode = "D1";
 let canvasSelectedPlanet = null;
+let canvasExpanded = false;
+let canvasOrigin = null;
+function restoreCanvasOrigin() {
+  if (!canvasOrigin) return;
+  const {id, scroll} = canvasOrigin;
+  canvasOrigin = null;
+  document.getElementById(id)?.querySelector('[aria-label="Open full screen chart"]')?.focus({preventScroll:true});
+  window.scrollTo({top:scroll, behavior:"instant"});
+}
 
-function openChartCanvas(code = "D1") {
+function openChartCanvas(code = "D1", opener = document.activeElement) {
   if (!currentKundli) return;
   canvasVargaCode = code;
   canvasSelectedPlanet = null;
+  canvasExpanded = false;
+  canvasOrigin = {id: opener?.closest(".chart-diagram-card")?.id, scroll: window.scrollY};
   const dlg = document.getElementById("chart-canvas-dialog");
   if (!dlg) return;
   renderChartCanvasInner();
+  document.body.classList.add("chart-canvas-open");
   dlg.showModal();
+  dlg.scrollTop = 0;
 }
 
 function renderChartCanvasInner() {
@@ -2054,6 +2091,7 @@ function renderChartCanvasInner() {
   const varga = canvasVargaCode === "CHANDRA" ? makeMoonRashiChart(currentKundli.vargas.D1) : (currentKundli.vargas[canvasVargaCode] || currentKundli.vargas.D1);
   const fn = currentChartStyle === "south" ? renderSouthIndianChart : renderNorthIndianChart;
 
+  const expanded = canvasExpanded || !["D1","D9","CHANDRA"].includes(canvasVargaCode);
   body.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
       <div>
@@ -2061,16 +2099,18 @@ function renderChartCanvasInner() {
         <span class="muted" style="font-size:0.86rem; margin-left:8px;">${escapeHtml(varga.description || "")}</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        ${chartStyleMiniToggleHtml("renderChartCanvasInner()")}
-        <button type="button" class="topbar-pill-btn" onclick="document.getElementById('chart-canvas-dialog').close()">Done</button>
+        ${chartStyleMiniToggleHtml("")}
+
       </div>
     </div>
-    <div class="varga-strip" style="margin-bottom:14px;">
-      ${[...VARGA_CODES, "CHANDRA"].filter(c => c === "CHANDRA" ? makeMoonRashiChart(currentKundli.vargas.D1) : currentKundli.vargas[c]).map(c => `
-        <button type="button" class="chip-btn ${canvasVargaCode === c ? "active" : ""}" onclick="canvasVargaCode='${c}'; canvasSelectedPlanet=null; renderChartCanvasInner();">${c === "CHANDRA" ? "Chandra Rashi" : c}</button>
+    ${chartTimeWarningHtml()}
+    <div class="varga-strip" role="group" aria-label="Full screen divisional charts" style="margin-bottom:14px;">
+      ${(expanded ? [...VARGA_CODES, "CHANDRA"] : ["D1", "D9", "CHANDRA"]).filter(c => c === "CHANDRA" ? makeMoonRashiChart(currentKundli.vargas.D1) : currentKundli.vargas[c]).map(c => `
+        <button type="button" class="chip-btn ${canvasVargaCode === c ? "active" : ""}" aria-pressed="${canvasVargaCode === c}" onclick="canvasVargaCode='${c}'; canvasSelectedPlanet=null; renderChartCanvasInner(); focusChartChoice('chart-canvas-body', '[aria-pressed=true].chip-btn');">${c === "CHANDRA" ? "Chandra Rashi" : c}</button>
       `).join("")}
+      <button type="button" class="chip-btn" aria-expanded="${expanded}" onclick="canvasExpanded=${!expanded}; if(!canvasExpanded && !['D1','D9','CHANDRA'].includes(canvasVargaCode)){canvasVargaCode='D1'; canvasSelectedPlanet=null;} renderChartCanvasInner(); focusChartChoice('chart-canvas-body', '.chip-btn[aria-expanded]');">${expanded ? "Fewer charts" : "More charts"}</button>
     </div>
-    <div class="ios-columns" style="align-items:center;">
+    <div class="canvas-columns">
       <div id="canvas-svg-wrap">
         <div class="chart-svg-stage" style="max-width:520px;" data-interactive-svg="true">
           ${fn(varga, currentKundli.planets, { size: 500, selectedPlanet: canvasSelectedPlanet })}
