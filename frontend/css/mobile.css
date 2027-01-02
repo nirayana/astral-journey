@@ -1472,3 +1472,10 @@ dialog.chart-canvas-dialog { box-sizing: border-box; max-width: calc(100vw - 24p
   body:not(.wide-fullscreen) .ios-columns { grid-template-columns: minmax(0,1fr); }
 }
 .chart-time-note { margin: 8px 0 12px; border-left: 3px solid var(--warning); padding: 7px 10px; color: var(--text-muted); font-size: .8rem; background: var(--bg-sunken); }
+
+/* A visible, selectable fallback when the browser denies clipboard access. */
+#copy-ai-dialog { box-sizing: border-box; width: min(560px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto; padding: 20px; border: 1px solid var(--border-light); border-radius: 20px; background: var(--bg-card); color: var(--text-main); }
+#copy-ai-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+#copy-ai-dialog h2 { font-size: 1.1rem; }
+#copy-ai-dialog p { font-size: .9rem; margin-bottom: 14px; }
+#copy-ai-manual { display: block; width: 100%; box-sizing: border-box; resize: vertical; padding: 10px; color: var(--text-main); background: var(--bg-main); border: 1px solid var(--border-light); border-radius: 8px; font: inherit; font-size: .85rem; }

@@ -417,29 +417,59 @@ function renderAskAssistant(data) {
     </div>`;
 }
 
-function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return; }
+    catch (_) { /* Try the legacy clipboard path. */ }
+  }
+  const active = document.activeElement;
   const area = Object.assign(document.createElement("textarea"), { value: text });
   area.style.position = "fixed";
   area.style.opacity = "0";
+  area.setAttribute("readonly", "");
+  area.setAttribute("aria-hidden", "true");
   document.body.appendChild(area);
-  area.select();
-  document.execCommand("copy");
-  area.remove();
-  return Promise.resolve();
+  try {
+    area.select();
+    if (!document.execCommand("copy")) throw new Error("Clipboard unavailable");
+  } finally {
+    area.remove();
+    if (active && active.isConnected) active.focus({ preventScroll: true });
+  }
+}
+
+function showManualCopy(text) {
+  const dialog = document.getElementById("copy-ai-dialog");
+  const field = document.getElementById("copy-ai-manual");
+  field.value = text;
+  dialog.addEventListener("close", () => { field.value = ""; }, { once: true });
+  if (!dialog.open) dialog.showModal();
+  field.focus();
+  field.select();
 }
 
 function askAssistant(key, button) {
-  if (!currentKundli) return;
-  const done = copyText(buildAssistantPrompt(currentKundli));
+  if (!currentKundli || !currentKundli.strength || !currentKundli.strength.strongest) return;
+  if (button.dataset.copying === "true") return;
+  const prompt = buildAssistantPrompt(currentKundli);
+  const done = copyText(prompt);
   const target = ASSISTANTS.find(a => a.key === key);
-  // Open synchronously, inside the click, so pop-up blockers allow it
+  // Only the existing explicitly labelled "Copy & open" buttons open a new tab.
+  // The generic Copy for AI button never navigates or sends data to an assistant.
   if (target) window.open(target.url, "_blank", "noopener");
   const label = button.textContent;
+  button.dataset.copying = "true";
+  const restore = () => {
+    button.textContent = label;
+    delete button.dataset.copying;
+  };
   done.then(() => {
     button.textContent = target ? "Copied. Paste it in the chat" : "Copied";
-    setTimeout(() => { button.textContent = label; }, 2600);
-  }).catch(() => { button.textContent = "Copy failed"; });
+    setTimeout(restore, 2600);
+  }).catch(() => {
+    restore();
+    showManualCopy(prompt);
+  });
 }
 
 /**

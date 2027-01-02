@@ -75,8 +75,8 @@ function setupEventListeners() {
     });
   }
 
-  const btnPdf = document.getElementById("btn-download-pdf");
-  if (btnPdf) btnPdf.addEventListener("click", downloadKundliPdf);
+  const btnCopy = document.getElementById("btn-copy-ai");
+  if (btnCopy) btnCopy.addEventListener("click", () => askAssistant(null, btnCopy));
 
   setupChartTooltip();
 }

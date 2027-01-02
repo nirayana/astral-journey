@@ -1757,7 +1757,6 @@ body.sheet-open { overflow: hidden; }
 }
 
 @media (max-width: 560px) {
-  .topbar #btn-download-pdf { display: none; }
   .week-strip { gap: 4px; }
   .week-day { padding: 8px 2px 6px; }
   .week-day .wd-tara { display: none; }

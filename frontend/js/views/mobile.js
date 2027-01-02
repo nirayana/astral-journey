@@ -717,7 +717,7 @@ async function renderExplainedView(kundli) {
         ${cardsHtml}
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:4px;">
           <button type="button" class="topbar-pill-btn" onclick="downloadReadingText()">Save reading (.txt)</button>
-          <button type="button" class="topbar-pill-btn" onclick="downloadKundliPdf()">Export PDF</button>
+          <button type="button" class="topbar-pill-btn" aria-live="polite" title="Copy a prompt containing your birth details and calculated chart summary" onclick="askAssistant(null, this)">Copy for AI</button>
           <span class="muted" style="font-size:0.78rem;">Every sentence comes from your chart as calculated. Tendencies, not fate.</span>
         </div>
       </div>
